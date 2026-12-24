@@ -1,0 +1,104 @@
+<div class="mx-auto max-w-2xl px-4 py-8">
+  @if (provider(); as p) {
+    <a [routerLink]="['/providers', p.provider_id]" class="text-sm text-brand-600 hover:underline">← {{ p.business_name }}</a>
+  }
+  <h1 class="page-title mt-2">Request a service</h1>
+
+  @if (error()) {
+    <p class="alert-error mt-4">{{ error() }}</p>
+  }
+
+  @if (provider(); as p) {
+    <form class="card mt-6 space-y-5" [formGroup]="form" (ngSubmit)="submit()">
+      <div>
+        <label class="label" for="category">What do you need?</label>
+        <select id="category" class="input" formControlName="category_id">
+          <option [ngValue]="0" disabled>Select a service…</option>
+          @for (category of categories(); track category.category_id) {
+            <option [ngValue]="category.category_id">{{ category.name }}</option>
+          }
+        </select>
+        @if (form.controls.category_id.touched && form.controls.category_id.invalid) {
+          <p class="field-error">Select a service.</p>
+        }
+        @if (categories().length === 0) {
+          <p class="field-error">This provider has not listed any services yet.</p>
+        }
+      </div>
+
+      <fieldset>
+        <legend class="label">Visit type</legend>
+        <div class="flex flex-wrap gap-3">
+          @for (mode of modes(); track mode) {
+            <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+              <input type="radio" formControlName="fulfillment_mode" [value]="mode" />
+              {{ mode | label }}
+            </label>
+          }
+        </div>
+        @if (form.controls.fulfillment_mode.value === 'shop_visit' && p.address) {
+          <p class="mt-2 text-xs text-slate-500">Shop address: {{ p.address }}</p>
+        }
+      </fieldset>
+
+      <fieldset>
+        <legend class="label">Your location</legend>
+        <div class="flex flex-wrap gap-3">
+          <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <input type="radio" formControlName="location_source" value="gps" />
+            Use my live location
+          </label>
+          <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <input type="radio" formControlName="location_source" value="manual" />
+            Select a town
+          </label>
+        </div>
+        @if (form.controls.location_source.value === 'gps') {
+          <div class="mt-2 flex items-center gap-3 text-sm">
+            <button type="button" class="btn btn-secondary btn-sm" [disabled]="locating()" (click)="locate()">
+              📍 {{ locating() ? 'Locating…' : coords() ? 'Update location' : 'Get my location' }}
+            </button>
+            @if (coords(); as c) {
+              <span class="text-slate-500">Location captured ({{ c.lat.toFixed(4) }}, {{ c.lng.toFixed(4) }})</span>
+            }
+          </div>
+        } @else {
+          <select class="input mt-2" formControlName="town_id" aria-label="Town">
+            <option [ngValue]="0" disabled>Select a town…</option>
+            @for (town of towns(); track town.town_id) {
+              <option [ngValue]="town.town_id">{{ town.name }}</option>
+            }
+          </select>
+        }
+      </fieldset>
+
+      <div>
+        <label class="label" for="address">Address or landmark <span class="font-normal text-slate-400">(optional)</span></label>
+        <input id="address" class="input" formControlName="address" placeholder="e.g. No. 12, Temple Road, near the post office" />
+      </div>
+
+      <div>
+        <label class="label" for="description">Describe the problem</label>
+        <textarea id="description" rows="5" class="input" formControlName="description"
+          placeholder="e.g. Kitchen sink is leaking under the cabinet since this morning."></textarea>
+        @if (form.controls.description.touched && form.controls.description.invalid) {
+          <p class="field-error">Please describe the problem (at least 5 characters).</p>
+        }
+      </div>
+
+      <label class="flex cursor-pointer items-center gap-2 text-sm">
+        <input type="checkbox" formControlName="is_emergency" class="h-4 w-4" />
+        <span><span class="font-medium text-red-600">Emergency</span> – I need help as soon as possible</span>
+      </label>
+
+      <div class="flex justify-end gap-3 pt-2">
+        <a [routerLink]="['/providers', p.provider_id]" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary" [disabled]="saving() || categories().length === 0">
+          {{ saving() ? 'Sending…' : 'Send request' }}
+        </button>
+      </div>
+    </form>
+  } @else if (!error()) {
+    <p class="mt-6 text-slate-500">Loading…</p>
+  }
+</div>

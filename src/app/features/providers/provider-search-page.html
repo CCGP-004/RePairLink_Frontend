@@ -1,0 +1,140 @@
+<div class="page">
+  <h1 class="page-title">Find a repair provider</h1>
+  <p class="mt-1 text-sm text-slate-500">
+    Verified providers near you, sorted by distance and rating.
+  </p>
+
+  <!-- Filters -->
+  <div class="card mt-6 grid gap-4 md:grid-cols-4">
+    <div class="md:col-span-2">
+      <span class="label">Location</span>
+      <div class="flex gap-2">
+        <button
+          type="button"
+          class="btn btn-sm"
+          [class.btn-primary]="locationMode() === 'gps'"
+          [class.btn-secondary]="locationMode() !== 'gps'"
+          [disabled]="locating()"
+          (click)="setLocationMode('gps')"
+        >
+          📍 {{ locating() ? 'Locating…' : 'My location' }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-sm"
+          [class.btn-primary]="locationMode() === 'town'"
+          [class.btn-secondary]="locationMode() !== 'town'"
+          (click)="setLocationMode('town')"
+        >
+          Choose a town
+        </button>
+      </div>
+      @if (locationMode() === 'town') {
+        <select class="input mt-2" aria-label="Town" (change)="onTownChange($any($event.target).value)">
+          <option value="">Select a town…</option>
+          @for (town of towns(); track town.town_id) {
+            <option [value]="town.town_id" [selected]="town.town_id === townId()">{{ town.name }}</option>
+          }
+        </select>
+      } @else if (coords()) {
+        <p class="mt-2 text-xs text-slate-500">
+          Using your live location{{ nearTown() ? ' · near ' + nearTown() : '' }}
+        </p>
+      }
+    </div>
+
+    <div>
+      <label class="label" for="category">Service</label>
+      <select id="category" class="input" (change)="onCategoryChange($any($event.target).value)">
+        <option value="">All services</option>
+        @for (category of categories(); track category.category_id) {
+          <option [value]="category.category_id" [selected]="category.category_id === categoryId()">
+            {{ category.name }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2">
+      <div>
+        <label class="label" for="mode">Visit</label>
+        <select id="mode" class="input" (change)="onModeChange($any($event.target).value)">
+          <option value="" [selected]="!mode()">Any</option>
+          <option value="home_visit" [selected]="mode() === 'home_visit'">Home</option>
+          <option value="shop_visit" [selected]="mode() === 'shop_visit'">Shop</option>
+        </select>
+      </div>
+      <div>
+        <label class="label" for="radius">Within</label>
+        <select id="radius" class="input" (change)="onRadiusChange($any($event.target).value)">
+          @for (km of radiusOptions; track km) {
+            <option [value]="km" [selected]="km === radiusKm()">{{ km }} km</option>
+          }
+        </select>
+      </div>
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="alert-error mt-4">{{ error() }}</p>
+  }
+
+  <!-- Results -->
+  <div class="mt-6">
+    @if (loading()) {
+      <p class="text-slate-500">Searching…</p>
+    } @else if (result(); as page) {
+      @if (page.items.length === 0) {
+        <div class="card text-center text-slate-600">
+          No providers found here. Try a larger distance, another service, or a nearby main town.
+        </div>
+      } @else {
+        <p class="mb-3 text-sm text-slate-500">{{ page.total }} provider{{ page.total === 1 ? '' : 's' }} found</p>
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          @for (provider of page.items; track provider.provider_id) {
+            <a [routerLink]="['/providers', provider.provider_id]" class="card flex flex-col transition hover:border-brand-500 hover:shadow-md">
+              <div class="flex items-start justify-between gap-2">
+                <h2 class="font-semibold text-slate-900">{{ provider.business_name }}</h2>
+                @if (provider.is_verified) {
+                  <span class="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">✓ Verified</span>
+                }
+              </div>
+              <div class="mt-1 flex items-center gap-2 text-sm text-slate-600">
+                <app-star-rating [value]="provider.avg_rating" />
+                <span>{{ provider.avg_rating | number: '1.1-1' }} ({{ provider.review_count }})</span>
+              </div>
+              <p class="mt-2 text-sm text-slate-600">
+                @if (provider.distance_km !== null) {
+                  {{ provider.distance_km | number: '1.0-1' }} km away
+                }
+                @if (provider.town) {
+                  · {{ provider.town.name }}
+                }
+              </p>
+              <div class="mt-3 flex flex-wrap gap-1">
+                @for (service of provider.services; track service.provider_service_id) {
+                  <span class="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-700">{{ service.category.name }}</span>
+                }
+              </div>
+              <div class="mt-auto flex items-center justify-between pt-4 text-sm">
+                <span class="text-slate-500">
+                  @if (provider.supports_home_visit) { {{ 'home_visit' | label }} }
+                  @if (provider.supports_home_visit && provider.supports_shop_visit) { · }
+                  @if (provider.supports_shop_visit) { {{ 'shop_visit' | label }} }
+                </span>
+                @if (priceRange(provider); as price) {
+                  <span class="font-medium text-slate-900">Rs. {{ price.min | number: '1.0-0' }}–{{ price.max | number: '1.0-0' }}</span>
+                }
+              </div>
+            </a>
+          }
+        </div>
+        <app-pager [total]="page.total" [limit]="page.limit" [offset]="offset()" (offsetChange)="goToPage($event)" />
+      }
+    } @else if (!locating()) {
+      <div class="card text-center text-slate-600">
+        Share your location or choose a town to see providers near you.
+      </div>
+    }
+  </div>
+</div>

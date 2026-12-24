@@ -1,0 +1,72 @@
+<div class="mx-auto max-w-md px-4 py-12">
+  <div class="card">
+    <h1 class="page-title">Create your account</h1>
+
+    @if (error()) {
+      <p class="alert-error mt-4">{{ error() }}</p>
+    }
+
+    <form class="mt-6 space-y-4" [formGroup]="form" (ngSubmit)="submit()">
+      <fieldset>
+        <legend class="label">I want to</legend>
+        <div class="grid grid-cols-2 gap-3">
+          <label
+            class="cursor-pointer rounded-lg border p-3 text-sm"
+            [class.border-brand-500]="form.controls.role.value === 'customer'"
+            [class.bg-brand-50]="form.controls.role.value === 'customer'"
+          >
+            <input type="radio" class="sr-only" formControlName="role" value="customer" />
+            <span class="font-medium">Find repair help</span>
+            <span class="block text-xs text-slate-500">Customer</span>
+          </label>
+          <label
+            class="cursor-pointer rounded-lg border p-3 text-sm"
+            [class.border-brand-500]="form.controls.role.value === 'provider'"
+            [class.bg-brand-50]="form.controls.role.value === 'provider'"
+          >
+            <input type="radio" class="sr-only" formControlName="role" value="provider" />
+            <span class="font-medium">Offer my services</span>
+            <span class="block text-xs text-slate-500">Service provider</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div>
+        <label class="label" for="full_name">Full name</label>
+        <input id="full_name" class="input" formControlName="full_name" autocomplete="name" />
+        @if (form.controls.full_name.touched && form.controls.full_name.invalid) {
+          <p class="field-error">Enter your name (2–120 characters).</p>
+        }
+      </div>
+      <div>
+        <label class="label" for="email">Email</label>
+        <input id="email" type="email" class="input" formControlName="email" autocomplete="email" />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <p class="field-error">Enter a valid email.</p>
+        }
+      </div>
+      <div>
+        <label class="label" for="phone">Phone</label>
+        <input id="phone" type="tel" class="input" formControlName="phone" placeholder="077 123 4567" autocomplete="tel" />
+        @if (form.controls.phone.touched && form.controls.phone.invalid) {
+          <p class="field-error">Enter a valid phone number.</p>
+        }
+      </div>
+      <div>
+        <label class="label" for="password">Password</label>
+        <input id="password" type="password" class="input" formControlName="password" autocomplete="new-password" />
+        <p class="mt-1 text-xs text-slate-500">At least 8 characters, with a letter and a number.</p>
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <p class="field-error">The password does not meet the rules above.</p>
+        }
+      </div>
+      <button type="submit" class="btn btn-primary w-full" [disabled]="loading()">
+        {{ loading() ? 'Creating account…' : 'Create account' }}
+      </button>
+    </form>
+
+    <p class="mt-6 text-center text-sm text-slate-600">
+      Already have an account? <a routerLink="/login" class="font-medium text-brand-600 hover:underline">Log in</a>
+    </p>
+  </div>
+</div>

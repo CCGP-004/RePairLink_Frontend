@@ -1,0 +1,98 @@
+<div class="mx-auto max-w-3xl px-4 py-8">
+  <h1 class="page-title">Business profile</h1>
+
+  @if (isNew()) {
+    <p class="alert-info mt-4">
+      Welcome! Set up your business profile so customers can find you. Then add your services and price ranges.
+    </p>
+  } @else if (profile(); as p) {
+    @if (p.is_verified) {
+      <p class="alert-success mt-4">✓ Your business is verified and appears in customer searches.</p>
+    } @else {
+      <p class="alert-info mt-4">An admin will verify your business. Until then you don't appear in customer searches.</p>
+    }
+  }
+
+  @if (error()) {
+    <p class="alert-error mt-4">{{ error() }}</p>
+  }
+  @if (saved()) {
+    <p class="alert-success mt-4">
+      Profile saved. <a routerLink="/provider/services" class="font-medium underline">Manage your services →</a>
+    </p>
+  }
+
+  @if (!loading()) {
+    <form class="card mt-6 space-y-5" [formGroup]="form" (ngSubmit)="save()">
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div class="sm:col-span-2">
+          <label class="label" for="business_name">Business name</label>
+          <input id="business_name" class="input" formControlName="business_name" />
+          @if (form.controls.business_name.touched && form.controls.business_name.invalid) {
+            <p class="field-error">Enter a business name (2–150 characters).</p>
+          }
+        </div>
+        <div>
+          <label class="label" for="provider_type">Type</label>
+          <select id="provider_type" class="input" formControlName="provider_type">
+            <option value="individual">Individual</option>
+            <option value="company">Company</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="label" for="description">About your business</label>
+        <textarea id="description" rows="4" class="input" formControlName="description"
+          placeholder="Experience, specialities, working hours…"></textarea>
+      </div>
+
+      <fieldset>
+        <legend class="label">Visits you offer</legend>
+        <div class="flex flex-wrap gap-4 text-sm">
+          <label class="flex items-center gap-2"><input type="checkbox" class="h-4 w-4" formControlName="supports_home_visit" /> Home visits</label>
+          <label class="flex items-center gap-2"><input type="checkbox" class="h-4 w-4" formControlName="supports_shop_visit" /> Shop visits</label>
+        </div>
+      </fieldset>
+
+      <div>
+        <label class="label" for="address">Shop address <span class="font-normal text-slate-400">(needed for shop visits)</span></label>
+        <input id="address" class="input" formControlName="address" />
+      </div>
+
+      <fieldset class="space-y-3">
+        <legend class="label">Location</legend>
+        <div>
+          <label class="text-xs text-slate-500" for="town">Town</label>
+          <select id="town" class="input" formControlName="town_id">
+            <option [ngValue]="null">Select a town…</option>
+            @for (town of towns(); track town.town_id) {
+              <option [ngValue]="town.town_id">{{ town.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-sm">
+          <button type="button" class="btn btn-secondary btn-sm" [disabled]="locating()" (click)="useMyLocation()">
+            📍 {{ locating() ? 'Locating…' : 'Use my current location' }}
+          </button>
+          @if (form.controls.latitude.value != null) {
+            <span class="text-slate-500">
+              Exact location set ({{ form.controls.latitude.value.toFixed(4) }}, {{ form.controls.longitude.value?.toFixed(4) }})
+            </span>
+            <button type="button" class="text-xs text-red-600 hover:underline" (click)="clearLocation()">Clear</button>
+          } @else {
+            <span class="text-xs text-slate-500">Without an exact location, the town centre is used.</span>
+          }
+        </div>
+      </fieldset>
+
+      <div class="flex justify-end">
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : isNew() ? 'Create profile' : 'Save changes' }}
+        </button>
+      </div>
+    </form>
+  } @else {
+    <p class="mt-6 text-slate-500">Loading…</p>
+  }
+</div>

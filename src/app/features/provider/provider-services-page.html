@@ -1,0 +1,88 @@
+<div class="mx-auto max-w-3xl px-4 py-8">
+  <h1 class="page-title">My services</h1>
+  <p class="mt-1 text-sm text-slate-500">Customers see these services and price ranges on your profile.</p>
+
+  @if (error()) {
+    <p class="alert-error mt-4">{{ error() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="mt-6 text-slate-500">Loading…</p>
+  } @else if (needsProfile()) {
+    <p class="alert-info mt-6">
+      Create your business profile first.
+      <a routerLink="/provider/profile" class="font-medium underline">Set up profile →</a>
+    </p>
+  } @else {
+    <div class="card mt-6">
+      @if (services().length === 0) {
+        <p class="text-sm text-slate-500">You have not added any services yet.</p>
+      } @else {
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Service</th>
+              <th>Price range (Rs.)</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (service of services(); track service.provider_service_id) {
+              <tr>
+                <td class="font-medium">{{ service.category.name }}</td>
+                @if (editingId() === service.provider_service_id) {
+                  <td [formGroup]="editForm">
+                    <div class="flex items-center gap-2">
+                      <input type="number" min="0" class="input w-28" formControlName="price_min" aria-label="Minimum price" />
+                      –
+                      <input type="number" min="0" class="input w-28" formControlName="price_max" aria-label="Maximum price" />
+                    </div>
+                  </td>
+                  <td class="space-x-2 text-right whitespace-nowrap">
+                    <button type="button" class="btn btn-primary btn-sm" (click)="saveEdit(service)">Save</button>
+                    <button type="button" class="btn btn-secondary btn-sm" (click)="editingId.set(null)">Cancel</button>
+                  </td>
+                } @else {
+                  <td>{{ service.price_min | number: '1.0-2' }} – {{ service.price_max | number: '1.0-2' }}</td>
+                  <td class="space-x-2 text-right whitespace-nowrap">
+                    <button type="button" class="btn btn-secondary btn-sm" (click)="startEdit(service)">Edit</button>
+                    <button type="button" class="btn btn-danger btn-sm" (click)="remove(service)">Remove</button>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+
+    @if (available().length) {
+      <form class="card mt-6 space-y-4" [formGroup]="addForm" (ngSubmit)="add()">
+        <h2 class="font-semibold text-slate-900">Add a service</h2>
+        <div class="grid gap-3 sm:grid-cols-3">
+          <div>
+            <label class="label" for="category">Service</label>
+            <select id="category" class="input" formControlName="category_id">
+              <option [ngValue]="0" disabled>Select…</option>
+              @for (category of available(); track category.category_id) {
+                <option [ngValue]="category.category_id">{{ category.name }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="label" for="price_min">Min price (Rs.)</label>
+            <input id="price_min" type="number" min="0" class="input" formControlName="price_min" />
+          </div>
+          <div>
+            <label class="label" for="price_max">Max price (Rs.)</label>
+            <input id="price_max" type="number" min="0" class="input" formControlName="price_max" />
+          </div>
+        </div>
+        @if (addForm.controls.category_id.touched && addForm.controls.category_id.invalid) {
+          <p class="field-error">Select a service.</p>
+        }
+        <button type="submit" class="btn btn-primary">Add service</button>
+      </form>
+    }
+  }
+</div>
