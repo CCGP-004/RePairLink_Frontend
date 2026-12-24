@@ -1,43 +1,44 @@
-<div class="mx-auto max-w-md px-4 py-12">
-  <div class="card">
-    <h1 class="page-title">Log in</h1>
-    <p class="mt-1 text-sm text-neutral-500">Welcome back to RePairLink.</p>
+<div class="grid min-h-screen lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+  <app-auth-aside />
 
-    @if (registered()) {
-      <p class="alert-success mt-4">Your account was created. Log in to continue.</p>
-    }
-    @if (error()) {
-      <p class="alert-error mt-4">{{ error() }}</p>
-    }
+  <main class="flex flex-col bg-white px-6 py-10 lg:justify-center">
+    <div class="mx-auto w-full max-w-sm">
+      <a routerLink="/" class="logo lg:hidden">RePair<span class="text-brand-600">Link</span></a>
 
-    <form class="mt-6 space-y-4" [formGroup]="form" (ngSubmit)="submit()">
-      <div>
-        <label class="label" for="email">Email</label>
-        <input id="email" type="email" class="input" formControlName="email" autocomplete="email" />
-        @if (form.controls.email.touched && form.controls.email.invalid) {
-          <p class="field-error">Enter a valid email.</p>
-        }
-      </div>
-      <div>
-        <label class="label" for="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          class="input"
-          formControlName="password"
-          autocomplete="current-password"
-        />
-        @if (form.controls.password.touched && form.controls.password.invalid) {
-          <p class="field-error">Enter your password.</p>
-        }
-      </div>
-      <button type="submit" class="btn btn-primary w-full" [disabled]="loading()">
-        {{ loading() ? 'Logging in…' : 'Log in' }}
-      </button>
-    </form>
+      <h1 class="mt-10 text-xl font-medium text-neutral-900 lg:mt-0">Welcome back</h1>
+      <p class="mt-1 text-sm text-neutral-500">Sign in to continue to your portal.</p>
 
-    <p class="mt-6 text-center text-sm text-neutral-600">
-      New to RePairLink? <a routerLink="/register" class="font-medium text-brand-600 hover:underline">Create an account</a>
-    </p>
-  </div>
+      @if (registered()) {
+        <p class="alert-success mt-4">Your account was created. Sign in to continue.</p>
+      }
+      @if (error()) {
+        <p class="alert-error mt-4">{{ error() }}</p>
+      }
+
+      <form class="mt-6 space-y-4" [formGroup]="form" (ngSubmit)="submit()">
+        <div>
+          <label class="label" for="email">Email address</label>
+          <input id="email" type="email" class="input" formControlName="email" placeholder="you@example.com" autocomplete="email" />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <p class="field-error">Enter a valid email.</p>
+          }
+        </div>
+        <div>
+          <label class="label" for="password">Password</label>
+          <input id="password" type="password" class="input" formControlName="password" placeholder="••••••••" autocomplete="current-password" />
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <p class="field-error">Enter your password.</p>
+          }
+        </div>
+        <button type="submit" class="btn btn-primary w-full" [disabled]="loading()">
+          {{ loading() ? 'Signing in…' : 'Sign in' }}
+        </button>
+      </form>
+
+      <p class="mt-4 text-sm text-neutral-600">
+        New to RePairLink? <a routerLink="/register" class="font-medium text-brand-600 hover:underline">Create an account</a>
+      </p>
+      <p class="mt-2 text-xs text-brand-600">You'll be redirected based on your account role.</p>
+    </div>
+  </main>
 </div>

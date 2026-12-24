@@ -1,5 +1,5 @@
 <div class="page">
-  <a routerLink="/providers" class="text-sm text-brand-600 hover:underline">← Back to search</a>
+  <a routerLink="/search" class="text-sm text-brand-600 hover:underline">← New search</a>
 
   @if (error()) {
     <p class="alert-error mt-4">{{ error() }}</p>
@@ -57,7 +57,13 @@
               @for (service of p.services; track service.provider_service_id) {
                 <li class="flex items-center justify-between py-2 text-sm">
                   <span>{{ service.category.name }}</span>
-                  <span class="font-medium">Rs. {{ service.price_min | number: '1.0-0' }} – {{ service.price_max | number: '1.0-0' }}</span>
+                  <span class="font-medium">
+                    @if (service.price_max > 0) {
+                      Rs. {{ service.price_min | number: '1.0-0' }} – {{ service.price_max | number: '1.0-0' }}
+                    } @else {
+                      Price on request
+                    }
+                  </span>
                 </li>
               }
             </ul>
@@ -99,7 +105,7 @@
             <p class="mt-2 text-sm text-neutral-600">Log in as a customer to send a request.</p>
             <a
               routerLink="/login"
-              [queryParams]="{ returnUrl: '/requests/new?providerId=' + p.provider_id }"
+              [queryParams]="{ returnUrl: '/requests/new?providerId=' + p.provider_id + (emergency() === '1' ? '&emergency=1' : '') }"
               class="btn btn-primary mt-4 w-full"
               >Log in to request</a
             >
@@ -107,7 +113,7 @@
             <p class="mt-2 text-sm text-neutral-600">
               Describe the problem and choose a home visit or shop visit. You get the provider's contact details once they accept.
             </p>
-            <a routerLink="/requests/new" [queryParams]="{ providerId: p.provider_id }" class="btn btn-primary mt-4 w-full">
+            <a routerLink="/requests/new" [queryParams]="{ providerId: p.provider_id, emergency: emergency() === '1' ? 1 : null }" class="btn btn-primary mt-4 w-full">
               Request service
             </a>
           } @else {

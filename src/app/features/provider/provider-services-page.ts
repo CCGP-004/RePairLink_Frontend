@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -18,6 +18,9 @@ import { ProviderService } from '../../core/services/provider.service';
 export class ProviderServicesPage {
   private readonly providers = inject(ProviderService);
   private readonly fb = inject(FormBuilder).nonNullable;
+
+  /** `?setup=1` after provider sign-up: prompt for prices. */
+  readonly setup = input<string>();
 
   protected readonly services = signal<ProviderServiceItem[]>([]);
   protected readonly categories = signal<Category[]>([]);

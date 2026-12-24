@@ -45,9 +45,15 @@ Customers, providers and admins use the same app and the same login. After login
 
 | Role | Lands on | Area |
 | --- | --- | --- |
-| Customer | `/providers` | search, provider profiles, `/requests` (my requests), reports |
-| Provider | `/requests` | incoming requests, `/provider/profile`, `/provider/services` |
+| Customer | `/search` | search (`/search` → results at `/providers`), provider profiles, `/requests` (my requests), reports |
+| Provider | `/provider/dashboard` | dashboard, incoming requests and active jobs (`/requests?status=…`), `/provider/services`, `/provider/reviews`, `/provider/profile` |
 | Admin | `/admin` | dashboard, verification, users, requests, reports, inquiries, categories & towns, audit log |
+
+The app shell in `app.ts` picks one of three layouts:
+
+- **bare**: login and register (split screen, no navbar).
+- **site**: guests and customers (white top navbar; on mobile, customers get a bottom tab bar).
+- **portal**: providers and admins (dark sidebar, like the P-01 and A-01 wireframes).
 
 Every area is **lazy-loaded** (customers never download the admin code) and protected by a route guard (`roleGuard`). The guards only hide screens. The backend checks the role on every endpoint.
 
@@ -112,6 +118,10 @@ Colours and styling follow the team's Figma wireframe kit: grayscale with one re
 | `.chip-active` | selected filter chip (red outline) |
 | `.tag`, `.tag-accent`, `.tag-dark` | outlined uppercase tags (status, verified, emergency) |
 | `.eyebrow` | small red uppercase label above a section heading |
+
+Screens built from a wireframe: S-01 landing, S-02 login, S-03 register, C-01 search, C-02 provider list, P-01 provider dashboard, A-01 admin dashboard, UI-01 components. Other screens use the same classes.
+
+Maps use the free OpenStreetMap embed (no API key), see `shared/map-preview.ts`.
 
 Use these classes and tokens instead of raw Tailwind colours, so a colour change is a one-line edit.
 

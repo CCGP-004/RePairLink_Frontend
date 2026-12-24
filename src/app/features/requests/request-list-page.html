@@ -1,13 +1,18 @@
 <div class="page">
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <h1 class="page-title">{{ auth.role() === 'provider' ? 'Incoming requests' : 'My requests' }}</h1>
-    @if (auth.role() === 'customer') {
-      <a routerLink="/providers" class="btn btn-primary">New request</a>
+    <div>
+      <h1 class="page-title">{{ title() }}</h1>
+      @if (page(); as p) {
+        <p class="mt-1 text-sm text-neutral-500">{{ p.total }} request{{ p.total === 1 ? '' : 's' }}</p>
+      }
+    </div>
+    @if (!isProvider()) {
+      <a routerLink="/search" class="btn btn-primary">New request</a>
     }
   </div>
 
-  <div class="mt-6 flex flex-wrap items-center gap-2">
-    @for (tab of tabs; track tab.label) {
+  <div class="mt-5 flex flex-wrap items-center gap-2">
+    @for (tab of tabs(); track tab.label) {
       <button
         type="button"
         class="btn btn-sm btn-secondary"
@@ -18,7 +23,7 @@
       </button>
     }
     <label class="ml-auto flex cursor-pointer items-center gap-2 text-sm text-neutral-600">
-      <input type="checkbox" [checked]="emergencyOnly()" (change)="toggleEmergency()" class="h-4 w-4" />
+      <input type="checkbox" [checked]="emergencyOnly()" (change)="toggleEmergency()" class="h-4 w-4 accent-brand-600" />
       Emergencies only
     </label>
   </div>
@@ -28,40 +33,20 @@
   }
 
   @if (page(); as p) {
-    @if (p.items.length === 0) {
-      <div class="card mt-4 text-center text-neutral-600">
-        @if (auth.role() === 'provider') {
-          No requests here yet. Make sure your business profile and services are complete so customers can find you.
-        } @else {
-          No requests yet. <a routerLink="/providers" class="text-brand-600 hover:underline">Find a provider</a> to get started.
-        }
-      </div>
-    } @else {
-      <ul class="mt-4 space-y-3">
-        @for (r of p.items; track r.request_id) {
-          <li>
-            <a [routerLink]="['/requests', r.request_id]" class="card flex flex-wrap items-center justify-between gap-3 transition hover:border-brand-600">
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-medium text-neutral-900">{{ r.category.name }}</span>
-                  <span class="text-sm text-neutral-500">· {{ r.fulfillment_mode | label }}</span>
-                  @if (r.is_emergency) {
-                    <span class="tag tag-accent">Emergency</span>
-                  }
-                </div>
-                <p class="mt-1 truncate text-sm text-neutral-600">{{ r.description }}</p>
-                <p class="mt-1 text-xs text-neutral-400">
-                  {{ auth.role() === 'provider' ? r.customer.full_name : r.provider.business_name }}
-                  · {{ r.created_at | date: 'medium' }}
-                </p>
-              </div>
-              <app-status-badge [status]="r.status" />
-            </a>
-          </li>
-        }
-      </ul>
-      <app-pager [total]="p.total" [limit]="p.limit" [offset]="offset()" (offsetChange)="load($event)" />
-    }
+    <div class="mt-4 space-y-3">
+      @for (r of p.items; track r.request_id) {
+        <app-request-card [request]="r" [perspective]="isProvider() ? 'provider' : 'customer'" />
+      } @empty {
+        <div class="border border-dashed border-neutral-400 p-6 text-center text-sm text-neutral-500">
+          @if (isProvider()) {
+            No requests here yet. Keep your business profile and services complete so customers can find you.
+          } @else {
+            No requests yet. <a routerLink="/search" class="text-brand-600 hover:underline">Find a provider</a> to get started.
+          }
+        </div>
+      }
+    </div>
+    <app-pager [total]="p.total" [limit]="p.limit" [offset]="offset()" (offsetChange)="load($event)" />
   } @else if (loading()) {
     <p class="mt-6 text-neutral-500">Loading…</p>
   }

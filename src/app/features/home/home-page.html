@@ -1,57 +1,95 @@
+<!-- S-01 Hero -->
 <section class="border-b border-neutral-300 bg-neutral-100">
-  <div class="mx-auto max-w-6xl px-4 py-16 md:py-24">
-    <div class="max-w-2xl">
+  <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:py-20">
+    <div>
       <span class="tag">Verified local professionals</span>
       <h1 class="mt-4 text-4xl font-medium tracking-tight text-neutral-900 md:text-5xl">
         Repairs handled.<br />Life back on track.
       </h1>
-      <p class="mt-4 text-lg text-neutral-600">
-        RePairLink connects you with verified local electricians, plumbers, AC technicians, mechanics and
-        appliance repairers. Request a home visit or visit their shop, and track the job in real time.
+      <p class="mt-4 max-w-md text-neutral-600">
+        Find trusted repair and service professionals near you, exactly when you need them.
       </p>
       <div class="mt-8 flex flex-wrap gap-3">
-        <a routerLink="/providers" class="btn btn-primary px-6 py-3 text-base">Find a repair professional</a>
+        <a routerLink="/search" class="btn btn-primary px-6 py-3">Find a repair professional</a>
         @if (!auth.isLoggedIn()) {
-          <a routerLink="/register" [queryParams]="{ role: 'provider' }" class="btn btn-secondary px-6 py-3 text-base">
-            Join as a provider
-          </a>
+          <a routerLink="/register" [queryParams]="{ role: 'provider' }" class="btn btn-secondary px-6 py-3">Join as a provider</a>
         }
       </div>
     </div>
+
+    <!-- Hero visual: a live-looking provider result -->
+    <div class="border border-neutral-300 bg-white p-5" aria-hidden="true">
+      <div class="flex items-center justify-between">
+        <p class="caption">Example search · Electricians near Matale</p>
+        <span class="tag">3 found</span>
+      </div>
+      @for (p of previewProviders; track p.name; let first = $first) {
+        <div class="mt-3 flex items-center gap-3 border border-neutral-200 p-3" [class.border-l-2]="first" [class.border-l-brand-600]="first">
+          <div class="grid h-11 w-11 shrink-0 place-items-center bg-neutral-100 text-sm font-semibold text-neutral-500">{{ p.initials }}</div>
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-semibold">{{ p.name }}</p>
+            <p class="text-xs text-neutral-500">★★★★★ {{ p.rating }} · {{ p.km }} km</p>
+          </div>
+          <div class="text-right">
+            <span class="tag">Verified</span>
+            <p class="mt-1 text-xs font-semibold">{{ p.price }}</p>
+          </div>
+        </div>
+      }
+    </div>
   </div>
 </section>
 
-@if (categories().length) {
-  <section class="mx-auto max-w-6xl px-4 py-12 text-center">
+<!-- Services -->
+<section id="services" class="scroll-mt-16 bg-white">
+  <div class="mx-auto max-w-6xl px-4 py-14 text-center">
     <p class="eyebrow">Services</p>
     <h2 class="mt-1 text-xl font-medium text-neutral-900">What do you need fixed?</h2>
-    <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-      @for (category of categories(); track category.category_id) {
+    <div class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      @for (category of categories(); track category.category_id; let i = $index) {
         <a
-          routerLink="/providers"
+          routerLink="/search"
           [queryParams]="{ category_id: category.category_id }"
-          class="card transition hover:border-brand-600"
+          class="card flex flex-col items-center gap-3 px-3 py-5 transition hover:border-brand-600"
+          [title]="category.description ?? category.name"
         >
-          <div class="text-sm font-semibold text-neutral-900">{{ category.name }}</div>
-          @if (category.description) {
-            <p class="mt-1 line-clamp-2 text-xs text-neutral-500">{{ category.description }}</p>
-          }
+          <span class="grid h-9 w-9 place-items-center rounded-full bg-neutral-100 text-xs font-semibold text-neutral-600">
+            {{ i + 1 < 10 ? '0' + (i + 1) : i + 1 }}
+          </span>
+          <span class="text-sm font-semibold text-neutral-900">{{ category.name }}</span>
         </a>
       }
     </div>
-  </section>
-}
-
-<section class="mx-auto max-w-6xl px-4 pb-16 text-center">
-  <p class="eyebrow">How it works</p>
-  <h2 class="mt-1 text-xl font-medium text-neutral-900">Help in three simple steps</h2>
-  <div class="mt-6 grid gap-4 md:grid-cols-3">
-    @for (step of steps; track step.title; let i = $index) {
-      <div class="card border-t-2 border-t-ink text-left">
-        <div class="font-semibold text-brand-600">0{{ i + 1 }}</div>
-        <h3 class="mt-3 font-semibold text-neutral-900">{{ step.title }}</h3>
-        <p class="mt-1 text-sm text-neutral-600">{{ step.text }}</p>
-      </div>
-    }
   </div>
 </section>
+
+<!-- How it works -->
+<section id="how-it-works" class="scroll-mt-16 border-t border-neutral-300 bg-neutral-100">
+  <div class="mx-auto max-w-6xl px-4 py-14 text-center">
+    <p class="eyebrow">How it works</p>
+    <h2 class="mt-1 text-xl font-medium text-neutral-900">Help in three simple steps</h2>
+    <div class="mt-8 grid gap-4 text-left md:grid-cols-3">
+      @for (step of steps; track step.title; let i = $index) {
+        <div class="border-t-2 border-ink bg-white p-5">
+          <div class="font-semibold text-brand-600">0{{ i + 1 }}</div>
+          <h3 class="mt-2 font-medium text-neutral-900">{{ step.title }}</h3>
+          <p class="mt-1 text-sm text-neutral-500">{{ step.text }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- For providers -->
+@if (!auth.isLoggedIn()) {
+  <section class="bg-ink text-white">
+    <div class="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-12 md:flex-row md:items-center">
+      <div>
+        <p class="eyebrow">For providers</p>
+        <h2 class="mt-1 text-xl font-medium">Get repair jobs from customers near you.</h2>
+        <p class="mt-1 text-sm text-neutral-400">List your services and price ranges, accept requests and build your rating.</p>
+      </div>
+      <a routerLink="/register" [queryParams]="{ role: 'provider' }" class="btn btn-primary px-6 py-3">Join as a provider</a>
+    </div>
+  </section>
+}

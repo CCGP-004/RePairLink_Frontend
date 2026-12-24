@@ -26,6 +26,8 @@ export class ProviderDetailPage implements OnInit {
 
   /** Route param :id */
   readonly id = input.required<string>();
+  /** ?emergency=1 carried from the search, passed on to the request form. */
+  readonly emergency = input<string>();
 
   protected readonly provider = signal<ServiceProvider | null>(null);
   protected readonly reviews = signal<Page<ProviderReview> | null>(null);

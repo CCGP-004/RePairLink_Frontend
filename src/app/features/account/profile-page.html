@@ -9,6 +9,7 @@
         @if (user.role === 'customer') {
           <a routerLink="/account/reports" class="btn btn-secondary btn-sm">My reports</a>
         }
+        <button type="button" class="btn btn-danger btn-sm" (click)="logout()">Log out</button>
       </div>
     }
   </div>

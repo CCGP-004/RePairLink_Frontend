@@ -32,6 +32,8 @@ export class NewRequestPage implements OnInit {
 
   /** ?providerId= */
   readonly providerId = input<string>();
+  /** ?emergency=1 from the search (emergency / roadside breakdown). */
+  readonly emergency = input<string>();
 
   protected readonly provider = signal<ServiceProvider | null>(null);
   protected readonly towns = signal<Town[]>([]);
@@ -63,6 +65,7 @@ export class NewRequestPage implements OnInit {
   });
 
   ngOnInit(): void {
+    if (this.emergency() === '1') this.form.controls.is_emergency.setValue(true);
     const id = Number(this.providerId());
     if (!id) {
       this.error.set('Choose a provider first.');

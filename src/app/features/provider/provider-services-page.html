@@ -2,6 +2,12 @@
   <h1 class="page-title">My services</h1>
   <p class="mt-1 text-sm text-neutral-500">Customers see these services and price ranges on your profile.</p>
 
+  @if (setup()) {
+    <p class="alert-success mt-4">
+      Your account is ready. Set a price range for each service so customers know what to expect.
+    </p>
+  }
+
   @if (error()) {
     <p class="alert-error mt-4">{{ error() }}</p>
   }

@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { apiErrorMessage } from '../../core/http/api-error';
 import { AuthService } from '../../core/services/auth.service';
@@ -19,6 +19,12 @@ export class ProfilePage {
   private readonly users = inject(UserService);
   private readonly fb = inject(FormBuilder).nonNullable;
   protected readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  protected logout(): void {
+    this.auth.logout();
+    void this.router.navigateByUrl('/');
+  }
 
   protected readonly profileForm = this.fb.group({
     full_name: [this.auth.user()?.full_name ?? '', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],

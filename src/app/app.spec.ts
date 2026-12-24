@@ -17,12 +17,13 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('renders the navbar with login links for guests', async () => {
+  it('renders the site navbar with a sign-in link for guests', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('RePairLink');
-    expect(text).toContain('Log in');
+    expect(text).toContain('Sign in');
+    expect(text).toContain('How it works');
     TestBed.inject(HttpTestingController).verify();
   });
 });

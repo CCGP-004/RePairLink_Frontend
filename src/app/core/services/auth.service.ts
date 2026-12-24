@@ -64,9 +64,9 @@ export class AuthService {
       case 'admin':
         return '/admin';
       case 'provider':
-        return '/requests';
+        return '/provider/dashboard';
       case 'customer':
-        return '/providers';
+        return '/search';
       default:
         return '/';
     }

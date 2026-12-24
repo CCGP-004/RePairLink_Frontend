@@ -1,72 +1,139 @@
-<div class="mx-auto max-w-md px-4 py-12">
-  <div class="card">
-    <h1 class="page-title">Create your account</h1>
+<div class="grid min-h-screen lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+  <app-auth-aside />
 
-    @if (error()) {
-      <p class="alert-error mt-4">{{ error() }}</p>
-    }
+  <main class="flex flex-col bg-white px-6 py-10 lg:justify-center">
+    <div class="mx-auto w-full max-w-xl">
+      <a routerLink="/" class="logo lg:hidden">RePair<span class="text-brand-600">Link</span></a>
 
-    <form class="mt-6 space-y-4" [formGroup]="form" (ngSubmit)="submit()">
-      <fieldset>
-        <legend class="label">I want to</legend>
-        <div class="grid grid-cols-2 gap-3">
-          <label
-            class="cursor-pointer rounded-sm border border-neutral-300 p-3 text-sm"
-            [class.bg-ink]="form.controls.role.value === 'customer'"
-            [class.text-white]="form.controls.role.value === 'customer'"
+      <h1 class="mt-10 text-xl font-medium text-neutral-900 lg:mt-0">Create your account</h1>
+      <p class="mt-1 text-sm text-neutral-500">Choose how you want to use RePairLink.</p>
+
+      @if (error()) {
+        <p class="alert-error mt-4">{{ error() }}</p>
+      }
+
+      <form class="mt-6 space-y-4" [formGroup]="form" (ngSubmit)="submit()">
+        <!-- Segmented role switch -->
+        <div class="grid grid-cols-2 border border-neutral-300 p-1" role="radiogroup" aria-label="Account type">
+          <button
+            type="button"
+            role="radio"
+            class="py-2 text-sm font-medium"
+            [class.bg-ink]="!isProvider"
+            [class.text-white]="!isProvider"
+            [attr.aria-checked]="!isProvider"
+            (click)="setRole('customer')"
           >
-            <input type="radio" class="sr-only" formControlName="role" value="customer" />
-            <span class="font-medium">Find repair help</span>
-            <span class="block text-xs opacity-70">Customer</span>
-          </label>
-          <label
-            class="cursor-pointer rounded-sm border border-neutral-300 p-3 text-sm"
-            [class.bg-ink]="form.controls.role.value === 'provider'"
-            [class.text-white]="form.controls.role.value === 'provider'"
+            Customer
+          </button>
+          <button
+            type="button"
+            role="radio"
+            class="py-2 text-sm font-medium"
+            [class.bg-ink]="isProvider"
+            [class.text-white]="isProvider"
+            [attr.aria-checked]="isProvider"
+            (click)="setRole('provider')"
           >
-            <input type="radio" class="sr-only" formControlName="role" value="provider" />
-            <span class="font-medium">Offer my services</span>
-            <span class="block text-xs opacity-70">Service provider</span>
-          </label>
+            Service Provider
+          </button>
         </div>
-      </fieldset>
 
-      <div>
-        <label class="label" for="full_name">Full name</label>
-        <input id="full_name" class="input" formControlName="full_name" autocomplete="name" />
-        @if (form.controls.full_name.touched && form.controls.full_name.invalid) {
-          <p class="field-error">Enter your name (2–120 characters).</p>
-        }
-      </div>
-      <div>
-        <label class="label" for="email">Email</label>
-        <input id="email" type="email" class="input" formControlName="email" autocomplete="email" />
-        @if (form.controls.email.touched && form.controls.email.invalid) {
-          <p class="field-error">Enter a valid email.</p>
-        }
-      </div>
-      <div>
-        <label class="label" for="phone">Phone</label>
-        <input id="phone" type="tel" class="input" formControlName="phone" placeholder="077 123 4567" autocomplete="tel" />
-        @if (form.controls.phone.touched && form.controls.phone.invalid) {
-          <p class="field-error">Enter a valid phone number.</p>
-        }
-      </div>
-      <div>
-        <label class="label" for="password">Password</label>
-        <input id="password" type="password" class="input" formControlName="password" autocomplete="new-password" />
-        <p class="mt-1 text-xs text-neutral-500">At least 8 characters, with a letter and a number.</p>
-        @if (form.controls.password.touched && form.controls.password.invalid) {
-          <p class="field-error">The password does not meet the rules above.</p>
-        }
-      </div>
-      <button type="submit" class="btn btn-primary w-full" [disabled]="loading()">
-        {{ loading() ? 'Creating account…' : 'Create account' }}
-      </button>
-    </form>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="label" for="full_name">Full name</label>
+            <input id="full_name" class="input" formControlName="full_name" placeholder="Your full name" autocomplete="name" />
+            @if (form.controls.full_name.touched && form.controls.full_name.invalid) {
+              <p class="field-error">Enter your name (2–120 characters).</p>
+            }
+          </div>
+          <div>
+            <label class="label" for="email">Email address</label>
+            <input id="email" type="email" class="input" formControlName="email" placeholder="you@example.com" autocomplete="email" />
+            @if (form.controls.email.touched && form.controls.email.invalid) {
+              <p class="field-error">Enter a valid email.</p>
+            }
+          </div>
+          <div>
+            <label class="label" for="phone">Phone number</label>
+            <input id="phone" type="tel" class="input" formControlName="phone" placeholder="+94 XX XXX XXXX" autocomplete="tel" />
+            @if (form.controls.phone.touched && form.controls.phone.invalid) {
+              <p class="field-error">Enter a valid phone number.</p>
+            }
+          </div>
+          <div>
+            <label class="label" for="password">Password</label>
+            <input id="password" type="password" class="input" formControlName="password" placeholder="••••••••" autocomplete="new-password" />
+            @if (form.controls.password.touched && form.controls.password.invalid) {
+              <p class="field-error">8+ characters with a letter and a number.</p>
+            }
+          </div>
 
-    <p class="mt-6 text-center text-sm text-neutral-600">
-      Already have an account? <a routerLink="/login" class="font-medium text-brand-600 hover:underline">Log in</a>
-    </p>
-  </div>
+          @if (isProvider) {
+            <div>
+              <label class="label" for="business_name">Business name</label>
+              <input id="business_name" class="input" formControlName="business_name" placeholder="e.g. Perera Electricals" />
+              @if (form.controls.business_name.touched && form.controls.business_name.invalid) {
+                <p class="field-error">Enter your business name.</p>
+              }
+            </div>
+            <div>
+              <label class="label" for="provider_type">Provider type</label>
+              <select id="provider_type" class="input" formControlName="provider_type">
+                <option value="individual">Individual</option>
+                <option value="company">Company</option>
+              </select>
+            </div>
+            <div class="relative">
+              <span class="label">Service categories</span>
+              <button
+                type="button"
+                class="input flex items-center justify-between text-left"
+                [attr.aria-expanded]="categoriesOpen()"
+                (click)="categoriesOpen.set(!categoriesOpen())"
+              >
+                <span class="truncate" [class.text-neutral-400]="!selectedCategories().length">{{ categorySummary() }}</span>
+                <span class="ml-2 text-xs">▾</span>
+              </button>
+              @if (categoriesOpen()) {
+                <div class="absolute z-10 mt-1 max-h-60 w-full overflow-y-auto border border-neutral-300 bg-white py-1 shadow-lg">
+                  @for (category of categories(); track category.category_id) {
+                    <label class="flex cursor-pointer items-center gap-2 px-3 py-1.5 text-sm hover:bg-neutral-50">
+                      <input
+                        type="checkbox"
+                        class="h-4 w-4 accent-brand-600"
+                        [checked]="selectedCategories().includes(category.category_id)"
+                        (change)="toggleCategory(category.category_id)"
+                      />
+                      {{ category.name }}
+                    </label>
+                  }
+                </div>
+              }
+            </div>
+            <div>
+              <label class="label" for="town">Base town</label>
+              <select id="town" class="input" formControlName="town_id">
+                <option [ngValue]="0" disabled>Select your town</option>
+                @for (town of towns(); track town.town_id) {
+                  <option [ngValue]="town.town_id">{{ town.name }}</option>
+                }
+              </select>
+              @if (form.controls.town_id.touched && form.controls.town_id.invalid) {
+                <p class="field-error">Select your base town.</p>
+              }
+            </div>
+          }
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full" [disabled]="loading()">
+          {{ loading() ? 'Creating account…' : 'Create account' }}
+        </button>
+      </form>
+
+      <p class="mt-4 text-sm text-neutral-600">
+        Already registered? <a routerLink="/login" class="font-medium text-brand-600 hover:underline">Sign in</a>
+      </p>
+    </div>
+  </main>
 </div>

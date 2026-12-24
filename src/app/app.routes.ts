@@ -17,17 +17,24 @@ export const routes: Routes = [
   {
     path: 'login',
     title: 'Log in · RePairLink',
+    data: { bare: true },
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/login-page').then((m) => m.LoginPage),
   },
   {
     path: 'register',
     title: 'Sign up · RePairLink',
+    data: { bare: true },
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/register-page').then((m) => m.RegisterPage),
   },
 
-  // --- providers (public) ---
+  // --- customer search (C-01) and results (C-02), public ---
+  {
+    path: 'search',
+    title: 'What needs fixing? · RePairLink',
+    loadComponent: () => import('./features/providers/search-page').then((m) => m.SearchPage),
+  },
   {
     path: 'providers',
     title: 'Find providers · RePairLink',
@@ -67,7 +74,19 @@ export const routes: Routes = [
     path: 'provider',
     canActivate: [roleGuard('provider')],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'profile' },
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      {
+        path: 'dashboard',
+        title: 'Dashboard · RePairLink',
+        loadComponent: () =>
+          import('./features/provider/provider-dashboard-page').then((m) => m.ProviderDashboardPage),
+      },
+      {
+        path: 'reviews',
+        title: 'Reviews · RePairLink',
+        loadComponent: () =>
+          import('./features/provider/provider-reviews-page').then((m) => m.ProviderReviewsPage),
+      },
       {
         path: 'profile',
         title: 'Business profile · RePairLink',

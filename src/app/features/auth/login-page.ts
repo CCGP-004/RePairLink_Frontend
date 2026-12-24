@@ -4,10 +4,11 @@ import { Router, RouterLink } from '@angular/router';
 
 import { apiErrorMessage } from '../../core/http/api-error';
 import { AuthService } from '../../core/services/auth.service';
+import { AuthAside } from './auth-aside';
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, AuthAside],
   templateUrl: './login-page.html',
 })
 export class LoginPage {
