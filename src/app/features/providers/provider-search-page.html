@@ -1,0 +1,139 @@
+<div class="page">
+  <div class="flex flex-wrap items-end justify-between gap-2">
+    <div>
+      <h1 class="page-title">{{ heading() }}</h1>
+      <p class="mt-1 text-sm text-neutral-500">
+        @if (result(); as page) {
+          {{ page.total }} verified provider{{ page.total === 1 ? '' : 's' }} found
+        } @else {
+          Searching verified providers…
+        }
+        @if (isEmergency()) {
+          <span class="tag tag-accent ml-2">Emergency</span>
+        }
+      </p>
+    </div>
+    <a routerLink="/search" [queryParams]="{ category_id: categoryId() }" class="text-sm text-brand-600 hover:underline">Change location</a>
+  </div>
+
+  <!-- Filter bar -->
+  <div class="mt-5 flex flex-wrap items-center gap-2 border border-neutral-300 bg-neutral-100 p-3">
+    <select class="input w-auto py-1.5 text-xs" aria-label="Category" (change)="onCategoryChange($any($event.target).value)">
+      <option value="" [selected]="!categoryId()">Category: All</option>
+      @for (category of categories(); track category.category_id) {
+        <option [value]="category.category_id" [selected]="category.category_id === categoryId()">Category: {{ category.name }}</option>
+      }
+    </select>
+    <select class="input w-auto py-1.5 text-xs" aria-label="Rating" (change)="minRating.set(+$any($event.target).value)">
+      <option value="0" [selected]="!minRating()">Rating: Any</option>
+      @for (r of ratingOptions; track r) {
+        <option [value]="r" [selected]="r === minRating()">Rating: {{ r }}+</option>
+      }
+    </select>
+    <select class="input w-auto py-1.5 text-xs" aria-label="Price range" (change)="maxPrice.set(+$any($event.target).value)">
+      <option value="0" [selected]="!maxPrice()">Price range: Any</option>
+      @for (p of priceOptions; track p) {
+        <option [value]="p" [selected]="p === maxPrice()">From under Rs. {{ p | number }}</option>
+      }
+    </select>
+    <select class="input w-auto py-1.5 text-xs" aria-label="Fulfillment" (change)="onModeChange($any($event.target).value)">
+      <option value="" [selected]="!mode()">Fulfillment: Any</option>
+      <option value="home_visit" [selected]="mode() === 'home_visit'">Fulfillment: Home visit</option>
+      <option value="shop_visit" [selected]="mode() === 'shop_visit'">Fulfillment: Shop visit</option>
+    </select>
+    <select class="input w-auto py-1.5 text-xs" aria-label="Distance" (change)="onRadiusChange($any($event.target).value)">
+      @for (km of radiusOptions; track km) {
+        <option [value]="km" [selected]="km === radiusKm()">Distance: {{ km }} km</option>
+      }
+    </select>
+    <button type="button" class="btn btn-primary btn-sm ml-auto" (click)="showMap.set(!showMap())">Map / List</button>
+  </div>
+
+  @if (error()) {
+    <p class="alert-error mt-4">{{ error() }}</p>
+  }
+
+  <div class="mt-4 grid gap-4" [class.results-with-map]="showMap()">
+    <div class="min-w-0 space-y-3">
+      @if (loading()) {
+        <div class="flex items-center gap-2 bg-neutral-100 px-3 py-2 text-xs text-neutral-600">
+          <span class="h-3 w-3 animate-spin rounded-full border-2 border-brand-600 border-t-transparent"></span>
+          Loading updated availability…
+        </div>
+      }
+
+      @for (provider of visible(); track provider.provider_id) {
+        <div class="card flex gap-4 p-4">
+          <div class="grid h-16 w-16 shrink-0 place-items-center bg-neutral-100 font-semibold text-neutral-500 sm:h-20 sm:w-20">
+            {{ initials(provider.business_name) }}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="min-w-0">
+                <a [routerLink]="['/providers', provider.provider_id]" [queryParams]="isEmergency() ? { emergency: 1 } : {}" class="font-semibold text-neutral-900 hover:text-brand-600">
+                  {{ provider.business_name }}
+                </a>
+                <p class="truncate text-xs text-neutral-500">{{ subtitle(provider) }}</p>
+              </div>
+              <div class="flex items-center gap-3">
+                @if (provider.is_verified) {
+                  <span class="tag">Verified</span>
+                }
+                <span class="text-sm font-semibold text-neutral-900">
+                  @if (priceRange(provider); as price) {
+                    Rs. {{ price.min | number: '1.0-0' }}–{{ price.max | number: '1.0-0' }}
+                  } @else {
+                    Price on request
+                  }
+                </span>
+              </div>
+            </div>
+            <div class="mt-1 flex items-center gap-2 text-xs text-neutral-600">
+              <app-star-rating [value]="provider.avg_rating" />
+              <span>{{ provider.avg_rating | number: '1.1-1' }} ({{ provider.review_count }})</span>
+            </div>
+            <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                @if (provider.supports_home_visit) { <span class="tag">Home visit</span> }
+                @if (provider.supports_shop_visit) { <span class="tag">Shop visit</span> }
+                @if (provider.distance_km !== null) {
+                  <span class="text-xs text-neutral-500">{{ provider.distance_km | number: '1.0-1' }} km</span>
+                }
+              </div>
+              <a
+                [routerLink]="['/providers', provider.provider_id]"
+                [queryParams]="isEmergency() ? { emergency: 1 } : {}"
+                class="btn btn-primary btn-sm"
+                >View profile</a
+              >
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (result() && !loading() && visible().length === 0) {
+        <div class="flex flex-wrap items-center justify-center gap-3 border border-dashed border-neutral-400 p-5 text-sm">
+          <span class="font-semibold">No exact results?</span>
+          <span class="text-neutral-500">Try expanding your distance or changing a filter.</span>
+          @if (hasExtraFilters()) {
+            <button type="button" class="btn btn-secondary btn-sm" (click)="clearFilters()">Clear filters</button>
+          }
+        </div>
+      }
+
+      @if (result(); as page) {
+        <app-pager [total]="page.total" [limit]="page.limit" [offset]="offset()" (offsetChange)="search($event)" />
+      }
+    </div>
+
+    @if (showMap()) {
+      <app-map-preview
+        class="order-first h-64 lg:sticky lg:top-20 lg:order-none lg:h-[calc(100vh-7rem)]"
+        [lat]="center()?.lat"
+        [lng]="center()?.lng"
+        [radiusKm]="radiusKm()"
+        title="Results map"
+      />
+    }
+  </div>
+</div>

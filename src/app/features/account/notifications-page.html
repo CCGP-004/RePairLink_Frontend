@@ -1,0 +1,42 @@
+<div class="mx-auto max-w-3xl px-4 py-8">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="page-title">Notifications</h1>
+    <div class="flex items-center gap-3">
+      <label class="flex cursor-pointer items-center gap-2 text-sm text-neutral-600">
+        <input type="checkbox" class="h-4 w-4" [checked]="unreadOnly()" (change)="toggleUnreadOnly()" /> Unread only
+      </label>
+      <button type="button" class="btn btn-secondary btn-sm" [disabled]="notifications.unread() === 0" (click)="markAllRead()">
+        Mark all as read
+      </button>
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="alert-error mt-4">{{ error() }}</p>
+  }
+
+  @if (page(); as p) {
+    @if (p.items.length === 0) {
+      <div class="card mt-6 text-center text-neutral-500">You're all caught up.</div>
+    } @else {
+      <ul class="card mt-6 divide-y divide-neutral-100 p-0">
+        @for (n of p.items; track n.notification_id) {
+          <li>
+            <button
+              type="button"
+              class="flex w-full cursor-pointer items-start gap-3 px-5 py-4 text-left hover:bg-neutral-50"
+              (click)="open(n)"
+            >
+              <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full" [class.bg-brand-600]="!n.is_read" [class.bg-transparent]="n.is_read"></span>
+              <span class="flex-1">
+                <span class="block text-sm" [class.font-semibold]="!n.is_read">{{ n.message }}</span>
+                <span class="mt-0.5 block text-xs text-neutral-400">{{ n.created_at | date: 'medium' }}</span>
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+      <app-pager [total]="p.total" [limit]="p.limit" [offset]="offset()" (offsetChange)="load($event)" />
+    }
+  }
+</div>

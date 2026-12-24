@@ -1,0 +1,92 @@
+<div class="page">
+  <h1 class="page-title">What needs fixing?</h1>
+  <p class="mt-1 text-sm text-neutral-500">Search verified service professionals near you.</p>
+
+  <!-- Category chips -->
+  <div class="mt-5 flex flex-wrap gap-2">
+    @for (category of categories(); track category.category_id) {
+      <button
+        type="button"
+        class="btn btn-sm btn-secondary font-medium"
+        [class.chip-active]="categoryId() === category.category_id"
+        (click)="selectCategory(category.category_id)"
+      >
+        {{ category.name }}
+      </button>
+    }
+  </div>
+
+  <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <!-- Service location card -->
+    <div class="card order-2 space-y-4 lg:order-1">
+      <h2 class="font-medium text-neutral-900">Service location</h2>
+
+      <button type="button" class="flex items-center gap-3 text-left text-sm" [disabled]="locating()" (click)="toggleGps()">
+        <span class="switch" [class.switch-on]="useGps()" role="switch" [attr.aria-checked]="useGps()"></span>
+        <span>
+          Use my live GPS location
+          <span class="block text-xs text-neutral-500">
+            @if (locating()) {
+              Locating…
+            } @else if (useGps() && nearTown()) {
+              Near {{ nearTown() }}
+            } @else if (useGps() && coords()) {
+              Location captured
+            }
+          </span>
+        </span>
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-secondary w-full"
+        [class.chip-active]="emergency()"
+        [attr.aria-pressed]="emergency()"
+        (click)="emergency.set(!emergency())"
+      >
+        {{ emergency() ? '✓ ' : '' }}Emergency / roadside breakdown
+      </button>
+
+      <div class="flex items-center gap-3 text-[10px] font-semibold text-neutral-400 uppercase">
+        <span class="h-px flex-1 bg-neutral-200"></span>or<span class="h-px flex-1 bg-neutral-200"></span>
+      </div>
+
+      <div>
+        <label class="label" for="town">Select town manually</label>
+        <select id="town" class="input" (change)="onTownChange($any($event.target).value)">
+          <option value="" [selected]="!townId()">Select a town…</option>
+          @for (town of towns(); track town.town_id) {
+            <option [value]="town.town_id" [selected]="town.town_id === townId()">{{ town.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <span class="label">Fulfillment preference</span>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" class="option" [class.option-on]="mode() === 'home_visit'" (click)="setMode('home_visit')">
+            {{ mode() === 'home_visit' ? '●' : '○' }} Home Visit
+          </button>
+          <button type="button" class="option" [class.option-on]="mode() === 'shop_visit'" (click)="setMode('shop_visit')">
+            {{ mode() === 'shop_visit' ? '●' : '○' }} Shop Visit
+          </button>
+        </div>
+      </div>
+
+      @if (error()) {
+        <p class="alert-error">{{ error() }}</p>
+      }
+
+      <button type="button" class="btn btn-primary w-full" (click)="search()">Search professionals</button>
+    </div>
+
+    <!-- Map -->
+    <app-map-preview
+      class="order-1 h-64 lg:order-2 lg:h-auto"
+      [lat]="center()?.lat"
+      [lng]="center()?.lng"
+      [radiusKm]="8"
+      title="Your service location"
+    />
+  </div>
+</div>
