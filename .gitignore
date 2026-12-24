@@ -22,7 +22,6 @@ yarn-error.log
 
 # Visual Studio Code
 # Not shared: a malicious autorun task was committed in .vscode/ before.
-.vscode/
 .history/*
 
 # Miscellaneous

@@ -1,22 +1,43 @@
 import { Injectable } from '@angular/core';
 
-import { Coordinates } from '../models';
+import { GeoPosition } from '../models';
+
+/**
+ * Fixes worse than this are guesses, usually from the internet connection's IP address
+ * rather than GPS or Wi-Fi. In Sri Lanka those tend to land in Colombo, wherever the user is.
+ */
+export const APPROXIMATE_ACCURACY_M = 3000;
+
+export function isApproximate(position: GeoPosition | null | undefined): boolean {
+  return !!position && position.accuracy > APPROXIMATE_ACCURACY_M;
+}
+
+/** "±500 m" or "±12 km". */
+export function formatAccuracy(metres: number): string {
+  return metres < 1000 ? `±${Math.round(metres)} m` : `±${Math.round(metres / 1000)} km`;
+}
 
 /** Browser Geolocation API (no paid maps API needed). */
 @Injectable({ providedIn: 'root' })
 export class GeolocationService {
   readonly supported = typeof navigator !== 'undefined' && 'geolocation' in navigator;
 
-  currentPosition(): Promise<Coordinates> {
+  currentPosition(): Promise<GeoPosition> {
     return new Promise((resolve, reject) => {
       if (!this.supported) {
         reject(new Error('Your browser does not support location. Pick a town instead.'));
         return;
       }
       navigator.geolocation.getCurrentPosition(
-        (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+        (pos) =>
+          resolve({
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            accuracy: pos.coords.accuracy,
+          }),
         (err) => reject(new Error(this.describe(err))),
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
+        // maximumAge 0: always take a fresh fix, never one cached by the browser.
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
       );
     });
   }

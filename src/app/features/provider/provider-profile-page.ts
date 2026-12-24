@@ -5,7 +5,11 @@ import { RouterLink } from '@angular/router';
 
 import { apiErrorMessage } from '../../core/http/api-error';
 import { ProviderProfileInput, ProviderType, ServiceProvider, Town } from '../../core/models';
-import { GeolocationService } from '../../core/services/geolocation.service';
+import {
+  GeolocationService,
+  formatAccuracy,
+  isApproximate,
+} from '../../core/services/geolocation.service';
 import { LocationService } from '../../core/services/location.service';
 import { ProviderService } from '../../core/services/provider.service';
 
@@ -74,8 +78,15 @@ export class ProviderProfilePage {
     this.locating.set(true);
     this.error.set('');
     try {
-      const { lat, lng } = await this.geo.currentPosition();
-      this.form.patchValue({ latitude: lat, longitude: lng });
+      const position = await this.geo.currentPosition();
+      if (isApproximate(position)) {
+        this.error.set(
+          `Your browser could only estimate this location (${formatAccuracy(position.accuracy)}), ` +
+            'which is too rough for a shop location. Select your town instead, or try again on a phone.',
+        );
+        return;
+      }
+      this.form.patchValue({ latitude: position.lat, longitude: position.lng });
     } catch (err) {
       this.error.set(apiErrorMessage(err));
     } finally {

@@ -31,3 +31,8 @@ export interface Coordinates {
   lat: number;
   lng: number;
 }
+
+/** A browser position fix. `accuracy` is the radius in metres the browser vouches for. */
+export interface GeoPosition extends Coordinates {
+  accuracy: number;
+}
