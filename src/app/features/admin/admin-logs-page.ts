@@ -39,10 +39,10 @@ const PAGE_SIZE = 25;
                 <td>{{ log.admin_id ? '#' + log.admin_id : '—' }}</td>
                 <td class="font-medium">{{ log.action }}</td>
                 <td>{{ log.target_type }} #{{ log.target_id }}</td>
-                <td class="text-slate-600">{{ log.details ?? '' }}</td>
+                <td class="text-neutral-600">{{ log.details ?? '' }}</td>
               </tr>
             } @empty {
-              <tr><td colspan="5" class="py-6 text-center text-slate-500">No entries.</td></tr>
+              <tr><td colspan="5" class="py-6 text-center text-neutral-500">No entries.</td></tr>
             }
           </tbody>
         </table>

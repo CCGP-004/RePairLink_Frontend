@@ -1,6 +1,6 @@
 <div class="page">
   <h1 class="page-title">Find a repair provider</h1>
-  <p class="mt-1 text-sm text-slate-500">
+  <p class="mt-1 text-sm text-neutral-500">
     Verified providers near you, sorted by distance and rating.
   </p>
 
@@ -11,9 +11,8 @@
       <div class="flex gap-2">
         <button
           type="button"
-          class="btn btn-sm"
-          [class.btn-primary]="locationMode() === 'gps'"
-          [class.btn-secondary]="locationMode() !== 'gps'"
+          class="btn btn-sm btn-secondary"
+          [class.chip-active]="locationMode() === 'gps'"
           [disabled]="locating()"
           (click)="setLocationMode('gps')"
         >
@@ -21,9 +20,8 @@
         </button>
         <button
           type="button"
-          class="btn btn-sm"
-          [class.btn-primary]="locationMode() === 'town'"
-          [class.btn-secondary]="locationMode() !== 'town'"
+          class="btn btn-sm btn-secondary"
+          [class.chip-active]="locationMode() === 'town'"
           (click)="setLocationMode('town')"
         >
           Choose a town
@@ -37,7 +35,7 @@
           }
         </select>
       } @else if (coords()) {
-        <p class="mt-2 text-xs text-slate-500">
+        <p class="mt-2 text-xs text-neutral-500">
           Using your live location{{ nearTown() ? ' · near ' + nearTown() : '' }}
         </p>
       }
@@ -82,28 +80,28 @@
   <!-- Results -->
   <div class="mt-6">
     @if (loading()) {
-      <p class="text-slate-500">Searching…</p>
+      <p class="text-neutral-500">Searching…</p>
     } @else if (result(); as page) {
       @if (page.items.length === 0) {
-        <div class="card text-center text-slate-600">
+        <div class="card text-center text-neutral-600">
           No providers found here. Try a larger distance, another service, or a nearby main town.
         </div>
       } @else {
-        <p class="mb-3 text-sm text-slate-500">{{ page.total }} provider{{ page.total === 1 ? '' : 's' }} found</p>
+        <p class="mb-3 text-sm text-neutral-500">{{ page.total }} provider{{ page.total === 1 ? '' : 's' }} found</p>
         <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           @for (provider of page.items; track provider.provider_id) {
-            <a [routerLink]="['/providers', provider.provider_id]" class="card flex flex-col transition hover:border-brand-500 hover:shadow-md">
+            <a [routerLink]="['/providers', provider.provider_id]" class="card flex flex-col transition hover:border-brand-600">
               <div class="flex items-start justify-between gap-2">
-                <h2 class="font-semibold text-slate-900">{{ provider.business_name }}</h2>
+                <h2 class="font-semibold text-neutral-900">{{ provider.business_name }}</h2>
                 @if (provider.is_verified) {
-                  <span class="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">✓ Verified</span>
+                  <span class="tag shrink-0">Verified</span>
                 }
               </div>
-              <div class="mt-1 flex items-center gap-2 text-sm text-slate-600">
+              <div class="mt-1 flex items-center gap-2 text-sm text-neutral-600">
                 <app-star-rating [value]="provider.avg_rating" />
                 <span>{{ provider.avg_rating | number: '1.1-1' }} ({{ provider.review_count }})</span>
               </div>
-              <p class="mt-2 text-sm text-slate-600">
+              <p class="mt-2 text-sm text-neutral-600">
                 @if (provider.distance_km !== null) {
                   {{ provider.distance_km | number: '1.0-1' }} km away
                 }
@@ -113,17 +111,17 @@
               </p>
               <div class="mt-3 flex flex-wrap gap-1">
                 @for (service of provider.services; track service.provider_service_id) {
-                  <span class="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-700">{{ service.category.name }}</span>
+                  <span class="tag">{{ service.category.name }}</span>
                 }
               </div>
               <div class="mt-auto flex items-center justify-between pt-4 text-sm">
-                <span class="text-slate-500">
+                <span class="text-neutral-500">
                   @if (provider.supports_home_visit) { {{ 'home_visit' | label }} }
                   @if (provider.supports_home_visit && provider.supports_shop_visit) { · }
                   @if (provider.supports_shop_visit) { {{ 'shop_visit' | label }} }
                 </span>
                 @if (priceRange(provider); as price) {
-                  <span class="font-medium text-slate-900">Rs. {{ price.min | number: '1.0-0' }}–{{ price.max | number: '1.0-0' }}</span>
+                  <span class="font-medium text-neutral-900">Rs. {{ price.min | number: '1.0-0' }}–{{ price.max | number: '1.0-0' }}</span>
                 }
               </div>
             </a>
@@ -132,7 +130,7 @@
         <app-pager [total]="page.total" [limit]="page.limit" [offset]="offset()" (offsetChange)="goToPage($event)" />
       }
     } @else if (!locating()) {
-      <div class="card text-center text-slate-600">
+      <div class="card text-center text-neutral-600">
         Share your location or choose a town to see providers near you.
       </div>
     }

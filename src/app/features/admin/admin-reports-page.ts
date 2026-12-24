@@ -43,11 +43,11 @@ const PAGE_SIZE = 20;
               </div>
               <app-status-badge [status]="report.status" />
             </div>
-            <p class="mt-1 text-xs text-slate-400">{{ report.created_at | date: 'medium' }}</p>
-            <p class="mt-2 text-sm text-slate-700">{{ report.reason }}</p>
+            <p class="mt-1 text-xs text-neutral-400">{{ report.created_at | date: 'medium' }}</p>
+            <p class="mt-2 text-sm text-neutral-700">{{ report.reason }}</p>
 
             @if (editingId() === report.report_id) {
-              <div class="mt-4 space-y-2 border-t border-slate-100 pt-4">
+              <div class="mt-4 space-y-2 border-t border-neutral-100 pt-4">
                 <select class="input w-auto" [(ngModel)]="editStatus" aria-label="New status">
                   <option value="under_review">Under review</option>
                   <option value="resolved">Resolved</option>
@@ -62,13 +62,13 @@ const PAGE_SIZE = 20;
               </div>
             } @else {
               @if (report.resolution_note) {
-                <p class="mt-2 rounded-lg bg-slate-50 p-3 text-sm"><span class="font-medium">Note:</span> {{ report.resolution_note }}</p>
+                <p class="mt-2 rounded-lg bg-neutral-50 p-3 text-sm"><span class="font-medium">Note:</span> {{ report.resolution_note }}</p>
               }
               <button type="button" class="btn btn-secondary btn-sm mt-3" (click)="edit(report)">Handle</button>
             }
           </li>
         } @empty {
-          <li class="card text-center text-slate-500">No reports.</li>
+          <li class="card text-center text-neutral-500">No reports.</li>
         }
       </ul>
       <app-pager [total]="p.total" [limit]="p.limit" [offset]="offset()" (offsetChange)="load($event)" />

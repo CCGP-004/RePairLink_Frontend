@@ -5,7 +5,7 @@ import { Component, computed, input, output } from '@angular/core';
   selector: 'app-pager',
   template: `
     @if (total() > limit()) {
-      <div class="mt-4 flex items-center justify-between text-sm text-slate-600">
+      <div class="mt-4 flex items-center justify-between text-sm text-neutral-600">
         <span>{{ from() }}–{{ to() }} of {{ total() }}</span>
         <div class="flex gap-2">
           <button

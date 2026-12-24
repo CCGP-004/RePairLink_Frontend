@@ -18,19 +18,19 @@ import { LocationService } from '../../core/services/location.service';
 
     <div class="mt-6 grid gap-6 xl:grid-cols-2">
       <section class="card">
-        <h2 class="font-semibold text-slate-900">Service categories</h2>
-        <ul class="mt-3 divide-y divide-slate-100 text-sm">
+        <h2 class="font-semibold text-neutral-900">Service categories</h2>
+        <ul class="mt-3 divide-y divide-neutral-100 text-sm">
           @for (category of categories(); track category.category_id) {
             <li class="flex items-start justify-between gap-3 py-2">
               <div>
                 <div class="font-medium">{{ category.name }}</div>
-                @if (category.description) { <div class="text-xs text-slate-500">{{ category.description }}</div> }
+                @if (category.description) { <div class="text-xs text-neutral-500">{{ category.description }}</div> }
               </div>
               <button type="button" class="btn btn-secondary btn-sm" (click)="deleteCategory(category)">Delete</button>
             </li>
           }
         </ul>
-        <form class="mt-4 space-y-2 border-t border-slate-100 pt-4" [formGroup]="categoryForm" (ngSubmit)="addCategory()">
+        <form class="mt-4 space-y-2 border-t border-neutral-100 pt-4" [formGroup]="categoryForm" (ngSubmit)="addCategory()">
           <input class="input" formControlName="name" placeholder="Name, e.g. Carpenter" />
           <input class="input" formControlName="description" placeholder="Description (optional)" />
           <button type="submit" class="btn btn-primary btn-sm" [disabled]="categoryForm.invalid">Add category</button>
@@ -38,7 +38,7 @@ import { LocationService } from '../../core/services/location.service';
       </section>
 
       <section class="card">
-        <h2 class="font-semibold text-slate-900">Towns</h2>
+        <h2 class="font-semibold text-neutral-900">Towns</h2>
         <div class="mt-3 max-h-96 overflow-y-auto">
           <table class="table">
             <thead><tr><th>Name</th><th>Latitude</th><th>Longitude</th><th></th></tr></thead>
@@ -54,7 +54,7 @@ import { LocationService } from '../../core/services/location.service';
             </tbody>
           </table>
         </div>
-        <form class="mt-4 grid gap-2 border-t border-slate-100 pt-4 sm:grid-cols-4" [formGroup]="townForm" (ngSubmit)="addTown()">
+        <form class="mt-4 grid gap-2 border-t border-neutral-100 pt-4 sm:grid-cols-4" [formGroup]="townForm" (ngSubmit)="addTown()">
           <input class="input sm:col-span-2" formControlName="name" placeholder="Town name" />
           <input class="input" type="number" step="any" formControlName="latitude" placeholder="Latitude" />
           <input class="input" type="number" step="any" formControlName="longitude" placeholder="Longitude" />

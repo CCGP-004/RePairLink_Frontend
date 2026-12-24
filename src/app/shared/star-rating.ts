@@ -10,8 +10,8 @@ import { Component, input, model } from '@angular/core';
           <button
             type="button"
             class="cursor-pointer text-2xl leading-none"
-            [class.text-amber-400]="star <= value()"
-            [class.text-slate-300]="star > value()"
+            [class.text-neutral-900]="star <= value()"
+            [class.text-neutral-300]="star > value()"
             [attr.aria-label]="star + ' stars'"
             (click)="value.set(star)"
           >
@@ -20,8 +20,8 @@ import { Component, input, model } from '@angular/core';
         } @else {
           <span
             class="text-base leading-none"
-            [class.text-amber-400]="star <= roundedValue()"
-            [class.text-slate-300]="star > roundedValue()"
+            [class.text-neutral-900]="star <= roundedValue()"
+            [class.text-neutral-300]="star > roundedValue()"
             >★</span
           >
         }

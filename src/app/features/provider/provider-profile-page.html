@@ -56,14 +56,14 @@
       </fieldset>
 
       <div>
-        <label class="label" for="address">Shop address <span class="font-normal text-slate-400">(needed for shop visits)</span></label>
+        <label class="label" for="address">Shop address <span class="font-normal text-neutral-400">(needed for shop visits)</span></label>
         <input id="address" class="input" formControlName="address" />
       </div>
 
       <fieldset class="space-y-3">
         <legend class="label">Location</legend>
         <div>
-          <label class="text-xs text-slate-500" for="town">Town</label>
+          <label class="text-xs text-neutral-500" for="town">Town</label>
           <select id="town" class="input" formControlName="town_id">
             <option [ngValue]="null">Select a town…</option>
             @for (town of towns(); track town.town_id) {
@@ -76,12 +76,12 @@
             📍 {{ locating() ? 'Locating…' : 'Use my current location' }}
           </button>
           @if (form.controls.latitude.value != null) {
-            <span class="text-slate-500">
+            <span class="text-neutral-500">
               Exact location set ({{ form.controls.latitude.value.toFixed(4) }}, {{ form.controls.longitude.value?.toFixed(4) }})
             </span>
-            <button type="button" class="text-xs text-red-600 hover:underline" (click)="clearLocation()">Clear</button>
+            <button type="button" class="text-xs text-brand-600 hover:underline" (click)="clearLocation()">Clear</button>
           } @else {
-            <span class="text-xs text-slate-500">Without an exact location, the town centre is used.</span>
+            <span class="text-xs text-neutral-500">Without an exact location, the town centre is used.</span>
           }
         </div>
       </fieldset>
@@ -93,6 +93,6 @@
       </div>
     </form>
   } @else {
-    <p class="mt-6 text-slate-500">Loading…</p>
+    <p class="mt-6 text-neutral-500">Loading…</p>
   }
 </div>

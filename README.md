@@ -99,6 +99,22 @@ To add an endpoint: add its types to `core/models/`, add a method to the matchin
 
 Errors: wrap any API error with `apiErrorMessage(err)` (from `core/http/api-error.ts`) to get a readable message, including FastAPI validation errors.
 
+## Design
+
+Colours and styling follow the team's Figma wireframe kit: grayscale with one red accent (`#E8001C`), the Inter font, an 8px grid and square corners. All tokens live in [src/styles.css](src/styles.css):
+
+| Token / class | Use |
+| --- | --- |
+| `brand-600` (`#E8001C`) | primary buttons, links, active tab underline, "needs attention" tags |
+| `ink` (`#262626`) | dark chrome: admin sidebar, table headers, footer, success toasts |
+| `surface` (`#F2F2F2`) | page background behind white cards |
+| `.btn` + `.btn-primary` / `.btn-secondary` / `.btn-danger` / `.btn-success` | buttons |
+| `.chip-active` | selected filter chip (red outline) |
+| `.tag`, `.tag-accent`, `.tag-dark` | outlined uppercase tags (status, verified, emergency) |
+| `.eyebrow` | small red uppercase label above a section heading |
+
+Use these classes and tokens instead of raw Tailwind colours, so a colour change is a one-line edit.
+
 ## Real-time updates
 
 `RealtimeService` opens the WebSocket whenever a user is logged in. Components subscribe to events:

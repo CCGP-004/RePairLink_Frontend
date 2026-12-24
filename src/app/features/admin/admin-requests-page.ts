@@ -46,7 +46,7 @@ const PAGE_SIZE = 20;
                 <td><a [routerLink]="['/requests', r.request_id]" class="text-brand-600 hover:underline">{{ r.request_id }}</a></td>
                 <td>
                   {{ r.category.name }}
-                  @if (r.is_emergency) { <span class="ml-1 rounded bg-red-100 px-1.5 text-xs text-red-700">Emergency</span> }
+                  @if (r.is_emergency) { <span class="tag tag-accent ml-1">Emergency</span> }
                 </td>
                 <td>{{ r.customer.full_name }}</td>
                 <td>{{ r.provider.business_name }}</td>
@@ -55,7 +55,7 @@ const PAGE_SIZE = 20;
                 <td><app-status-badge [status]="r.status" /></td>
               </tr>
             } @empty {
-              <tr><td colspan="7" class="py-6 text-center text-slate-500">No requests.</td></tr>
+              <tr><td colspan="7" class="py-6 text-center text-neutral-500">No requests.</td></tr>
             }
           </tbody>
         </table>

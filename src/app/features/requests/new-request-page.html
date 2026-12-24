@@ -30,25 +30,25 @@
         <legend class="label">Visit type</legend>
         <div class="flex flex-wrap gap-3">
           @for (mode of modes(); track mode) {
-            <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-300 px-3 py-2 text-sm">
               <input type="radio" formControlName="fulfillment_mode" [value]="mode" />
               {{ mode | label }}
             </label>
           }
         </div>
         @if (form.controls.fulfillment_mode.value === 'shop_visit' && p.address) {
-          <p class="mt-2 text-xs text-slate-500">Shop address: {{ p.address }}</p>
+          <p class="mt-2 text-xs text-neutral-500">Shop address: {{ p.address }}</p>
         }
       </fieldset>
 
       <fieldset>
         <legend class="label">Your location</legend>
         <div class="flex flex-wrap gap-3">
-          <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+          <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-300 px-3 py-2 text-sm">
             <input type="radio" formControlName="location_source" value="gps" />
             Use my live location
           </label>
-          <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+          <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-300 px-3 py-2 text-sm">
             <input type="radio" formControlName="location_source" value="manual" />
             Select a town
           </label>
@@ -59,7 +59,7 @@
               📍 {{ locating() ? 'Locating…' : coords() ? 'Update location' : 'Get my location' }}
             </button>
             @if (coords(); as c) {
-              <span class="text-slate-500">Location captured ({{ c.lat.toFixed(4) }}, {{ c.lng.toFixed(4) }})</span>
+              <span class="text-neutral-500">Location captured ({{ c.lat.toFixed(4) }}, {{ c.lng.toFixed(4) }})</span>
             }
           </div>
         } @else {
@@ -73,7 +73,7 @@
       </fieldset>
 
       <div>
-        <label class="label" for="address">Address or landmark <span class="font-normal text-slate-400">(optional)</span></label>
+        <label class="label" for="address">Address or landmark <span class="font-normal text-neutral-400">(optional)</span></label>
         <input id="address" class="input" formControlName="address" placeholder="e.g. No. 12, Temple Road, near the post office" />
       </div>
 
@@ -88,7 +88,7 @@
 
       <label class="flex cursor-pointer items-center gap-2 text-sm">
         <input type="checkbox" formControlName="is_emergency" class="h-4 w-4" />
-        <span><span class="font-medium text-red-600">Emergency</span> – I need help as soon as possible</span>
+        <span><span class="font-semibold text-brand-600">Emergency</span> – I need help as soon as possible</span>
       </label>
 
       <div class="flex justify-end gap-3 pt-2">
@@ -99,6 +99,6 @@
       </div>
     </form>
   } @else if (!error()) {
-    <p class="mt-6 text-slate-500">Loading…</p>
+    <p class="mt-6 text-neutral-500">Loading…</p>
   }
 </div>

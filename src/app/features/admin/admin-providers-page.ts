@@ -36,7 +36,7 @@ const PAGE_SIZE = 20;
               <tr>
                 <td>
                   <a [routerLink]="['/providers', provider.provider_id]" class="font-medium text-brand-600 hover:underline">{{ provider.business_name }}</a>
-                  @if (provider.address) { <div class="text-xs text-slate-500">{{ provider.address }}</div> }
+                  @if (provider.address) { <div class="text-xs text-neutral-500">{{ provider.address }}</div> }
                 </td>
                 <td>{{ provider.provider_type | label }}</td>
                 <td>{{ provider.town?.name ?? '—' }}</td>
@@ -44,7 +44,7 @@ const PAGE_SIZE = 20;
                 <td>{{ provider.created_at | date: 'mediumDate' }}</td>
                 <td class="text-right whitespace-nowrap">
                   @if (provider.is_verified) {
-                    <span class="mr-2 text-xs font-medium text-emerald-700">✓ Verified</span>
+                    <span class="tag mr-2">Verified</span>
                     <button type="button" class="btn btn-secondary btn-sm" (click)="setVerified(provider, false)">Revoke</button>
                   } @else {
                     <button type="button" class="btn btn-success btn-sm" (click)="setVerified(provider, true)">Verify</button>
@@ -52,7 +52,7 @@ const PAGE_SIZE = 20;
                 </td>
               </tr>
             } @empty {
-              <tr><td colspan="6" class="py-6 text-center text-slate-500">No providers here.</td></tr>
+              <tr><td colspan="6" class="py-6 text-center text-neutral-500">No providers here.</td></tr>
             }
           </tbody>
         </table>

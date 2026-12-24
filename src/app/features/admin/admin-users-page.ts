@@ -44,7 +44,7 @@ const PAGE_SIZE = 20;
                 <td>{{ user.created_at | date: 'mediumDate' }}</td>
                 <td class="text-right whitespace-nowrap">
                   @if (user.user_id === auth.user()?.user_id) {
-                    <span class="text-xs text-slate-400">You</span>
+                    <span class="text-xs text-neutral-400">You</span>
                   } @else if (user.is_active) {
                     <button type="button" class="btn btn-danger btn-sm" (click)="setActive(user, false)">Deactivate</button>
                   } @else {
@@ -53,7 +53,7 @@ const PAGE_SIZE = 20;
                 </td>
               </tr>
             } @empty {
-              <tr><td colspan="6" class="py-6 text-center text-slate-500">No users found.</td></tr>
+              <tr><td colspan="6" class="py-6 text-center text-neutral-500">No users found.</td></tr>
             }
           </tbody>
         </table>

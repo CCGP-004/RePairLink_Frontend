@@ -22,7 +22,7 @@ const PAGE_SIZE = 10;
       }
       @if (page(); as p) {
         @if (p.items.length === 0) {
-          <div class="card mt-6 text-center text-slate-500">You have not reported any provider.</div>
+          <div class="card mt-6 text-center text-neutral-500">You have not reported any provider.</div>
         }
         <ul class="mt-6 space-y-3">
           @for (report of p.items; track report.report_id) {
@@ -33,10 +33,10 @@ const PAGE_SIZE = 10;
                 </a>
                 <app-status-badge [status]="report.status" />
               </div>
-              <p class="mt-1 text-xs text-slate-400">{{ report.created_at | date: 'medium' }}</p>
-              <p class="mt-2 text-sm text-slate-700">{{ report.reason }}</p>
+              <p class="mt-1 text-xs text-neutral-400">{{ report.created_at | date: 'medium' }}</p>
+              <p class="mt-2 text-sm text-neutral-700">{{ report.reason }}</p>
               @if (report.resolution_note) {
-                <p class="mt-2 rounded-lg bg-slate-50 p-3 text-sm">
+                <p class="mt-2 rounded-lg bg-neutral-50 p-3 text-sm">
                   <span class="font-medium">Admin note:</span> {{ report.resolution_note }}
                 </p>
               }

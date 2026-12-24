@@ -34,11 +34,11 @@ const PAGE_SIZE = 20;
               <span class="font-medium">{{ inquiry.subject }}</span>
               <app-status-badge [status]="inquiry.status" />
             </div>
-            <p class="mt-1 text-xs text-slate-400">From user #{{ inquiry.user_id }} · {{ inquiry.created_at | date: 'medium' }}</p>
-            <p class="mt-2 whitespace-pre-line text-sm text-slate-700">{{ inquiry.message }}</p>
+            <p class="mt-1 text-xs text-neutral-400">From user #{{ inquiry.user_id }} · {{ inquiry.created_at | date: 'medium' }}</p>
+            <p class="mt-2 whitespace-pre-line text-sm text-neutral-700">{{ inquiry.message }}</p>
 
             @if (editingId() === inquiry.inquiry_id) {
-              <div class="mt-4 space-y-2 border-t border-slate-100 pt-4">
+              <div class="mt-4 space-y-2 border-t border-neutral-100 pt-4">
                 <textarea rows="4" class="input" [(ngModel)]="reply" placeholder="Your reply to the user"></textarea>
                 <select class="input w-auto" [(ngModel)]="replyStatus" aria-label="Status">
                   <option value="in_progress">In progress</option>
@@ -52,7 +52,7 @@ const PAGE_SIZE = 20;
               </div>
             } @else {
               @if (inquiry.admin_response) {
-                <p class="mt-2 rounded-lg bg-brand-50 p-3 text-sm"><span class="font-medium">Reply:</span> {{ inquiry.admin_response }}</p>
+                <p class="mt-2 border-l-2 border-brand-600 bg-neutral-50 p-3 text-sm"><span class="font-medium">Reply:</span> {{ inquiry.admin_response }}</p>
               }
               <button type="button" class="btn btn-secondary btn-sm mt-3" (click)="edit(inquiry)">
                 {{ inquiry.admin_response ? 'Edit reply' : 'Reply' }}
@@ -60,7 +60,7 @@ const PAGE_SIZE = 20;
             }
           </li>
         } @empty {
-          <li class="card text-center text-slate-500">No inquiries.</li>
+          <li class="card text-center text-neutral-500">No inquiries.</li>
         }
       </ul>
       <app-pager [total]="p.total" [limit]="p.limit" [offset]="offset()" (offsetChange)="load($event)" />

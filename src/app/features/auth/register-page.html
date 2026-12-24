@@ -11,22 +11,22 @@
         <legend class="label">I want to</legend>
         <div class="grid grid-cols-2 gap-3">
           <label
-            class="cursor-pointer rounded-lg border p-3 text-sm"
-            [class.border-brand-500]="form.controls.role.value === 'customer'"
-            [class.bg-brand-50]="form.controls.role.value === 'customer'"
+            class="cursor-pointer rounded-sm border border-neutral-300 p-3 text-sm"
+            [class.bg-ink]="form.controls.role.value === 'customer'"
+            [class.text-white]="form.controls.role.value === 'customer'"
           >
             <input type="radio" class="sr-only" formControlName="role" value="customer" />
             <span class="font-medium">Find repair help</span>
-            <span class="block text-xs text-slate-500">Customer</span>
+            <span class="block text-xs opacity-70">Customer</span>
           </label>
           <label
-            class="cursor-pointer rounded-lg border p-3 text-sm"
-            [class.border-brand-500]="form.controls.role.value === 'provider'"
-            [class.bg-brand-50]="form.controls.role.value === 'provider'"
+            class="cursor-pointer rounded-sm border border-neutral-300 p-3 text-sm"
+            [class.bg-ink]="form.controls.role.value === 'provider'"
+            [class.text-white]="form.controls.role.value === 'provider'"
           >
             <input type="radio" class="sr-only" formControlName="role" value="provider" />
             <span class="font-medium">Offer my services</span>
-            <span class="block text-xs text-slate-500">Service provider</span>
+            <span class="block text-xs opacity-70">Service provider</span>
           </label>
         </div>
       </fieldset>
@@ -55,7 +55,7 @@
       <div>
         <label class="label" for="password">Password</label>
         <input id="password" type="password" class="input" formControlName="password" autocomplete="new-password" />
-        <p class="mt-1 text-xs text-slate-500">At least 8 characters, with a letter and a number.</p>
+        <p class="mt-1 text-xs text-neutral-500">At least 8 characters, with a letter and a number.</p>
         @if (form.controls.password.touched && form.controls.password.invalid) {
           <p class="field-error">The password does not meet the rules above.</p>
         }
@@ -65,7 +65,7 @@
       </button>
     </form>
 
-    <p class="mt-6 text-center text-sm text-slate-600">
+    <p class="mt-6 text-center text-sm text-neutral-600">
       Already have an account? <a routerLink="/login" class="font-medium text-brand-600 hover:underline">Log in</a>
     </p>
   </div>

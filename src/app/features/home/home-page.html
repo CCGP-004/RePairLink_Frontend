@@ -1,15 +1,16 @@
-<section class="bg-gradient-to-b from-brand-50 to-slate-50">
+<section class="border-b border-neutral-300 bg-neutral-100">
   <div class="mx-auto max-w-6xl px-4 py-16 md:py-24">
     <div class="max-w-2xl">
-      <h1 class="text-4xl font-bold tracking-tight text-slate-900 md:text-5xl">
-        Trusted repair help, <span class="text-brand-600">near you</span>.
+      <span class="tag">Verified local professionals</span>
+      <h1 class="mt-4 text-4xl font-medium tracking-tight text-neutral-900 md:text-5xl">
+        Repairs handled.<br />Life back on track.
       </h1>
-      <p class="mt-4 text-lg text-slate-600">
+      <p class="mt-4 text-lg text-neutral-600">
         RePairLink connects you with verified local electricians, plumbers, AC technicians, mechanics and
         appliance repairers. Request a home visit or visit their shop, and track the job in real time.
       </p>
       <div class="mt-8 flex flex-wrap gap-3">
-        <a routerLink="/providers" class="btn btn-primary px-6 py-3 text-base">Find a provider</a>
+        <a routerLink="/providers" class="btn btn-primary px-6 py-3 text-base">Find a repair professional</a>
         @if (!auth.isLoggedIn()) {
           <a routerLink="/register" [queryParams]="{ role: 'provider' }" class="btn btn-secondary px-6 py-3 text-base">
             Join as a provider
@@ -21,18 +22,19 @@
 </section>
 
 @if (categories().length) {
-  <section class="mx-auto max-w-6xl px-4 py-12">
-    <h2 class="text-xl font-semibold text-slate-900">Browse by service</h2>
+  <section class="mx-auto max-w-6xl px-4 py-12 text-center">
+    <p class="eyebrow">Services</p>
+    <h2 class="mt-1 text-xl font-medium text-neutral-900">What do you need fixed?</h2>
     <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
       @for (category of categories(); track category.category_id) {
         <a
           routerLink="/providers"
           [queryParams]="{ category_id: category.category_id }"
-          class="card transition hover:border-brand-500 hover:shadow-md"
+          class="card transition hover:border-brand-600"
         >
-          <div class="font-medium text-slate-900">{{ category.name }}</div>
+          <div class="text-sm font-semibold text-neutral-900">{{ category.name }}</div>
           @if (category.description) {
-            <p class="mt-1 line-clamp-2 text-xs text-slate-500">{{ category.description }}</p>
+            <p class="mt-1 line-clamp-2 text-xs text-neutral-500">{{ category.description }}</p>
           }
         </a>
       }
@@ -40,16 +42,15 @@
   </section>
 }
 
-<section class="mx-auto max-w-6xl px-4 pb-16">
-  <h2 class="text-xl font-semibold text-slate-900">How it works</h2>
+<section class="mx-auto max-w-6xl px-4 pb-16 text-center">
+  <p class="eyebrow">How it works</p>
+  <h2 class="mt-1 text-xl font-medium text-neutral-900">Help in three simple steps</h2>
   <div class="mt-6 grid gap-4 md:grid-cols-3">
     @for (step of steps; track step.title; let i = $index) {
-      <div class="card">
-        <div class="grid h-9 w-9 place-items-center rounded-full bg-brand-100 font-semibold text-brand-700">
-          {{ i + 1 }}
-        </div>
-        <h3 class="mt-3 font-semibold text-slate-900">{{ step.title }}</h3>
-        <p class="mt-1 text-sm text-slate-600">{{ step.text }}</p>
+      <div class="card border-t-2 border-t-ink text-left">
+        <div class="font-semibold text-brand-600">0{{ i + 1 }}</div>
+        <h3 class="mt-3 font-semibold text-neutral-900">{{ step.title }}</h3>
+        <p class="mt-1 text-sm text-neutral-600">{{ step.text }}</p>
       </div>
     }
   </div>

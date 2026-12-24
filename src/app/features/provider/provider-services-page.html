@@ -1,13 +1,13 @@
 <div class="mx-auto max-w-3xl px-4 py-8">
   <h1 class="page-title">My services</h1>
-  <p class="mt-1 text-sm text-slate-500">Customers see these services and price ranges on your profile.</p>
+  <p class="mt-1 text-sm text-neutral-500">Customers see these services and price ranges on your profile.</p>
 
   @if (error()) {
     <p class="alert-error mt-4">{{ error() }}</p>
   }
 
   @if (loading()) {
-    <p class="mt-6 text-slate-500">Loading…</p>
+    <p class="mt-6 text-neutral-500">Loading…</p>
   } @else if (needsProfile()) {
     <p class="alert-info mt-6">
       Create your business profile first.
@@ -16,7 +16,7 @@
   } @else {
     <div class="card mt-6">
       @if (services().length === 0) {
-        <p class="text-sm text-slate-500">You have not added any services yet.</p>
+        <p class="text-sm text-neutral-500">You have not added any services yet.</p>
       } @else {
         <table class="table">
           <thead>
@@ -58,7 +58,7 @@
 
     @if (available().length) {
       <form class="card mt-6 space-y-4" [formGroup]="addForm" (ngSubmit)="add()">
-        <h2 class="font-semibold text-slate-900">Add a service</h2>
+        <h2 class="font-semibold text-neutral-900">Add a service</h2>
         <div class="grid gap-3 sm:grid-cols-3">
           <div>
             <label class="label" for="category">Service</label>
