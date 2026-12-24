@@ -4,6 +4,8 @@ Angular web app for **RePairLink**, a smart repair and service management platfo
 
 It talks to the FastAPI backend in [RePairLink_Backend](https://github.com/CCGP-004/RePairLink_Backend).
 
+Project documentation (proposal, WBS, SRS, ER diagram, API documentation, test documentation and user manual) is in the main project repository: [RePairLink_Backend/Documents](https://github.com/CCGP-004/RePairLink_Backend/tree/main/Documents).
+
 ## Tech stack
 
 | Layer | Choice |
