@@ -1,0 +1,205 @@
+<div class="page">
+  <a routerLink="/requests" class="text-sm text-brand-600 hover:underline">← All requests</a>
+
+  @if (error()) {
+    <p class="alert-error mt-4">{{ error() }}</p>
+  }
+
+  @if (request(); as r) {
+    <div class="mt-4 flex flex-wrap items-center gap-3">
+      <h1 class="page-title">Request #{{ r.request_id }} · {{ r.category.name }}</h1>
+      <app-status-badge [status]="r.status" />
+      @if (r.is_emergency) {
+        <span class="tag tag-accent">Emergency</span>
+      }
+    </div>
+    <p class="mt-1 text-sm text-neutral-500">Sent {{ r.created_at | date: 'medium' }} · updated {{ r.updated_at | date: 'medium' }}</p>
+
+    @if (notice()) {
+      <p class="alert-success mt-4">{{ notice() }}</p>
+    }
+    @if (actionError()) {
+      <p class="alert-error mt-4">{{ actionError() }}</p>
+    }
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-3">
+      <div class="space-y-6 lg:col-span-2">
+        <!-- Details -->
+        <div class="card">
+          <h2 class="font-semibold text-neutral-900">Details</h2>
+          <p class="mt-3 whitespace-pre-line text-neutral-700">{{ r.description }}</p>
+          <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+            <div>
+              <dt class="text-neutral-500">Visit</dt>
+              <dd class="font-medium">{{ r.fulfillment_mode | label }}</dd>
+            </div>
+            <div>
+              <dt class="text-neutral-500">{{ isProvider() ? 'Customer' : 'Provider' }}</dt>
+              <dd class="font-medium">
+                @if (isProvider()) {
+                  {{ r.customer.full_name }}
+                } @else {
+                  <a [routerLink]="['/providers', r.provider.provider_id]" class="text-brand-600 hover:underline">{{ r.provider.business_name }}</a>
+                }
+              </dd>
+            </div>
+            <div>
+              <dt class="text-neutral-500">Location</dt>
+              <dd class="font-medium">
+                {{ r.location_source | label }}@if (r.town) { · {{ r.town.name }} }
+                @if (mapUrl(); as url) {
+                  · <a [href]="url" target="_blank" rel="noopener" class="text-brand-600 hover:underline">Open map</a>
+                }
+              </dd>
+            </div>
+            @if (r.address) {
+              <div>
+                <dt class="text-neutral-500">Address / landmark</dt>
+                <dd class="font-medium">{{ r.address }}</dd>
+              </div>
+            }
+          </dl>
+          @if (r.status === 'rejected' && r.rejection_reason) {
+            <p class="alert-error mt-4">Reason given: {{ r.rejection_reason }}</p>
+          }
+        </div>
+
+        <!-- Inspection fees -->
+        @if (r.inspection_fees.length || (isProvider() && r.status === 'accepted')) {
+          <div class="card">
+            <div class="flex items-center justify-between">
+              <h2 class="font-semibold text-neutral-900">Inspection fees</h2>
+              @if (isProvider() && r.status === 'accepted' && !showFee()) {
+                <button type="button" class="btn btn-secondary btn-sm" (click)="showFee.set(true)">Add fee</button>
+              }
+            </div>
+            @if (r.inspection_fees.length === 0) {
+              <p class="mt-2 text-sm text-neutral-500">Add an inspection fee if the job takes more than one day.</p>
+            } @else {
+              <ul class="mt-3 divide-y divide-neutral-100 text-sm">
+                @for (fee of r.inspection_fees; track fee.fee_id) {
+                  <li class="flex justify-between gap-3 py-2">
+                    <span>
+                      {{ fee.reason }}
+                      @if (fee.is_multi_day_job) { <span class="text-xs text-neutral-400">(multi-day job)</span> }
+                    </span>
+                    <span class="font-medium">Rs. {{ fee.amount | number: '1.2-2' }}</span>
+                  </li>
+                }
+              </ul>
+              <p class="mt-2 text-right text-sm font-semibold">Total: Rs. {{ r.total_inspection_fee | number: '1.2-2' }}</p>
+              <p class="mt-1 text-xs text-neutral-500">Paid directly to the provider.</p>
+            }
+            @if (showFee()) {
+              <form class="mt-4 space-y-3 border-t border-neutral-100 pt-4" [formGroup]="feeForm" (ngSubmit)="addFee()">
+                <div class="grid gap-3 sm:grid-cols-3">
+                  <div>
+                    <label class="label" for="amount">Amount (Rs.)</label>
+                    <input id="amount" type="number" min="1" step="0.01" class="input" formControlName="amount" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="label" for="fee-reason">Reason</label>
+                    <input id="fee-reason" class="input" formControlName="reason" placeholder="e.g. Travel cost for a 2-day job" />
+                  </div>
+                </div>
+                <label class="flex items-center gap-2 text-sm">
+                  <input type="checkbox" formControlName="is_multi_day_job" class="h-4 w-4" /> Multi-day job
+                </label>
+                @if (feeForm.touched && feeForm.invalid) {
+                  <p class="field-error">Enter an amount above 0 and a reason (3+ characters).</p>
+                }
+                <div class="flex gap-2">
+                  <button type="submit" class="btn btn-primary btn-sm" [disabled]="busy()">Save fee</button>
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="showFee.set(false)">Cancel</button>
+                </div>
+              </form>
+            }
+          </div>
+        }
+
+        <!-- Review -->
+        @if (r.review; as review) {
+          <div class="card">
+            <h2 class="font-semibold text-neutral-900">Review</h2>
+            <app-star-rating class="mt-2 block" [value]="review.rating" />
+            @if (review.comment) {
+              <p class="mt-1 text-sm text-neutral-700">{{ review.comment }}</p>
+            }
+          </div>
+        } @else if (isCustomer() && r.status === 'completed') {
+          <div class="card">
+            <h2 class="font-semibold text-neutral-900">Rate this job</h2>
+            <form class="mt-3 space-y-3" [formGroup]="reviewForm" (ngSubmit)="submitReview()">
+              <app-star-rating [editable]="true" [(value)]="rating" />
+              <textarea rows="3" class="input" formControlName="comment" placeholder="How was the service? (optional)"></textarea>
+              <button type="submit" class="btn btn-primary btn-sm" [disabled]="busy()">Submit review</button>
+            </form>
+          </div>
+        }
+      </div>
+
+      <!-- Sidebar: contact + actions -->
+      <aside class="space-y-4">
+        <div class="card">
+          <h2 class="font-semibold text-neutral-900">Contact</h2>
+          @if (contact(); as c) {
+            <dl class="mt-3 space-y-2 text-sm">
+              <div><dt class="text-neutral-500">Name</dt><dd class="font-medium">{{ c.full_name }}</dd></div>
+              <div><dt class="text-neutral-500">Phone</dt><dd><a [href]="'tel:' + c.phone" class="font-medium text-brand-600">{{ c.phone }}</a></dd></div>
+              <div><dt class="text-neutral-500">Email</dt><dd><a [href]="'mailto:' + c.email" class="font-medium text-brand-600">{{ c.email }}</a></dd></div>
+            </dl>
+          } @else {
+            <p class="mt-2 text-sm text-neutral-500">Contact details are shared once the provider accepts the request.</p>
+          }
+        </div>
+
+        @if (isProvider()) {
+          @if (r.status === 'pending') {
+            <div class="card space-y-3">
+              <h2 class="font-semibold text-neutral-900">Respond</h2>
+              <button type="button" class="btn btn-primary w-full" [disabled]="busy()" (click)="accept()">Accept request</button>
+              @if (!showReject()) {
+                <button type="button" class="btn btn-secondary w-full" [disabled]="busy()" (click)="showReject.set(true)">Decline</button>
+              } @else {
+                <form class="space-y-2" [formGroup]="rejectForm" (ngSubmit)="reject()">
+                  <textarea rows="3" class="input" formControlName="reason" placeholder="Reason (optional, shown to the customer)"></textarea>
+                  <div class="flex gap-2">
+                    <button type="submit" class="btn btn-danger btn-sm" [disabled]="busy()">Decline request</button>
+                    <button type="button" class="btn btn-secondary btn-sm" (click)="showReject.set(false)">Cancel</button>
+                  </div>
+                </form>
+              }
+            </div>
+          } @else if (r.status === 'accepted') {
+            <div class="card space-y-3">
+              <h2 class="font-semibold text-neutral-900">Job in progress</h2>
+              <button type="button" class="btn btn-primary w-full" [disabled]="busy()" (click)="complete()">Mark as completed</button>
+            </div>
+          }
+        }
+
+        @if (isCustomer()) {
+          <div class="card">
+            @if (!showReport()) {
+              <button type="button" class="text-sm text-brand-600 hover:underline" (click)="showReport.set(true)">Report this provider</button>
+            } @else {
+              <form class="space-y-2" [formGroup]="reportForm" (ngSubmit)="submitReport()">
+                <label class="label" for="report-reason">What went wrong?</label>
+                <textarea id="report-reason" rows="4" class="input" formControlName="reason"></textarea>
+                @if (reportForm.controls.reason.touched && reportForm.controls.reason.invalid) {
+                  <p class="field-error">Please write at least 10 characters.</p>
+                }
+                <div class="flex gap-2">
+                  <button type="submit" class="btn btn-danger btn-sm" [disabled]="busy()">Send report</button>
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="showReport.set(false)">Cancel</button>
+                </div>
+              </form>
+            }
+          </div>
+        }
+      </aside>
+    </div>
+  } @else if (!error()) {
+    <p class="mt-6 text-neutral-500">Loading…</p>
+  }
+</div>

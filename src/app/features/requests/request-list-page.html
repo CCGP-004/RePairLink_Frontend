@@ -1,0 +1,53 @@
+<div class="page">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="page-title">{{ title() }}</h1>
+      @if (page(); as p) {
+        <p class="mt-1 text-sm text-neutral-500">{{ p.total }} request{{ p.total === 1 ? '' : 's' }}</p>
+      }
+    </div>
+    @if (!isProvider()) {
+      <a routerLink="/search" class="btn btn-primary">New request</a>
+    }
+  </div>
+
+  <div class="mt-5 flex flex-wrap items-center gap-2">
+    @for (tab of tabs(); track tab.label) {
+      <button
+        type="button"
+        class="btn btn-sm btn-secondary"
+        [class.chip-active]="status() === tab.value"
+        (click)="setStatus(tab.value)"
+      >
+        {{ tab.label }}
+      </button>
+    }
+    <label class="ml-auto flex cursor-pointer items-center gap-2 text-sm text-neutral-600">
+      <input type="checkbox" [checked]="emergencyOnly()" (change)="toggleEmergency()" class="h-4 w-4 accent-brand-600" />
+      Emergencies only
+    </label>
+  </div>
+
+  @if (error()) {
+    <p class="alert-error mt-4">{{ error() }}</p>
+  }
+
+  @if (page(); as p) {
+    <div class="mt-4 space-y-3">
+      @for (r of p.items; track r.request_id) {
+        <app-request-card [request]="r" [perspective]="isProvider() ? 'provider' : 'customer'" />
+      } @empty {
+        <div class="border border-dashed border-neutral-400 p-6 text-center text-sm text-neutral-500">
+          @if (isProvider()) {
+            No requests here yet. Keep your business profile and services complete so customers can find you.
+          } @else {
+            No requests yet. <a routerLink="/search" class="text-brand-600 hover:underline">Find a provider</a> to get started.
+          }
+        </div>
+      }
+    </div>
+    <app-pager [total]="p.total" [limit]="p.limit" [offset]="offset()" (offsetChange)="load($event)" />
+  } @else if (loading()) {
+    <p class="mt-6 text-neutral-500">Loading…</p>
+  }
+</div>
