@@ -5,14 +5,18 @@ import { Router, RouterLink } from '@angular/router';
 import { apiErrorMessage } from '../../core/http/api-error';
 import {
   Category,
-  Coordinates,
   FulfillmentMode,
+  GeoPosition,
   LocationSource,
   ServiceProvider,
   ServiceRequestCreate,
   Town,
 } from '../../core/models';
-import { GeolocationService } from '../../core/services/geolocation.service';
+import {
+  GeolocationService,
+  formatAccuracy,
+  isApproximate,
+} from '../../core/services/geolocation.service';
 import { LocationService } from '../../core/services/location.service';
 import { ProviderService } from '../../core/services/provider.service';
 import { RequestService } from '../../core/services/request.service';
@@ -37,7 +41,9 @@ export class NewRequestPage implements OnInit {
 
   protected readonly provider = signal<ServiceProvider | null>(null);
   protected readonly towns = signal<Town[]>([]);
-  protected readonly coords = signal<Coordinates | null>(null);
+  protected readonly coords = signal<GeoPosition | null>(null);
+  protected readonly approximate = computed(() => isApproximate(this.coords()));
+  protected readonly formatAccuracy = formatAccuracy;
   protected readonly locating = signal(false);
   protected readonly saving = signal(false);
   protected readonly error = signal('');

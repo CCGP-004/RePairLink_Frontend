@@ -2,9 +2,13 @@ import { Component, OnInit, computed, inject, input, signal } from '@angular/cor
 import { Router } from '@angular/router';
 
 import { apiErrorMessage } from '../../core/http/api-error';
-import { Category, Coordinates, FulfillmentMode, Town } from '../../core/models';
+import { Category, Coordinates, FulfillmentMode, GeoPosition, Town } from '../../core/models';
 import { CategoryService } from '../../core/services/category.service';
-import { GeolocationService } from '../../core/services/geolocation.service';
+import {
+  GeolocationService,
+  formatAccuracy,
+  isApproximate,
+} from '../../core/services/geolocation.service';
 import { LocationService } from '../../core/services/location.service';
 import { MapPreview } from '../../shared/map-preview';
 
@@ -27,7 +31,13 @@ export class SearchPage implements OnInit {
 
   protected readonly categoryId = signal<number | null>(null);
   protected readonly useGps = signal(true);
-  protected readonly coords = signal<Coordinates | null>(null);
+  protected readonly coords = signal<GeoPosition | null>(null);
+  /** The browser could only guess (IP-based), so the position may be far off. */
+  protected readonly approximate = computed(() => isApproximate(this.coords()));
+  protected readonly accuracyText = computed(() => {
+    const coords = this.coords();
+    return coords ? formatAccuracy(coords.accuracy) : '';
+  });
   protected readonly nearTown = signal('');
   protected readonly locating = signal(false);
   protected readonly townId = signal<number | null>(null);

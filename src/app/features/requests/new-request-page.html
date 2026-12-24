@@ -59,9 +59,17 @@
               📍 {{ locating() ? 'Locating…' : coords() ? 'Update location' : 'Get my location' }}
             </button>
             @if (coords(); as c) {
-              <span class="text-neutral-500">Location captured ({{ c.lat.toFixed(4) }}, {{ c.lng.toFixed(4) }})</span>
+              <span class="text-neutral-500">
+                Location captured ({{ c.lat.toFixed(4) }}, {{ c.lng.toFixed(4) }}, {{ formatAccuracy(c.accuracy) }})
+              </span>
             }
           </div>
+          @if (approximate() && !locating()) {
+            <p class="alert-info mt-2 text-xs">
+              Your browser could only estimate where you are ({{ formatAccuracy(coords()!.accuracy) }}), so the
+              provider may be sent to the wrong place. Choose "Select a town" instead, and add your address below.
+            </p>
+          }
         } @else {
           <select class="input mt-2" formControlName="town_id" aria-label="Town">
             <option [ngValue]="0" disabled>Select a town…</option>

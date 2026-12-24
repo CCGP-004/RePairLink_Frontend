@@ -29,13 +29,20 @@
             @if (locating()) {
               Locating…
             } @else if (useGps() && nearTown()) {
-              Near {{ nearTown() }}
+              Near {{ nearTown() }} · {{ accuracyText() }}
             } @else if (useGps() && coords()) {
-              Location captured
+              Location captured · {{ accuracyText() }}
             }
           </span>
         </span>
       </button>
+
+      @if (useGps() && approximate() && !locating()) {
+        <p class="alert-info text-xs">
+          Your browser could only estimate where you are ({{ accuracyText() }}), so this may be wrong.
+          If it is, select your town below. On a computer, a different browser may give a better fix.
+        </p>
+      }
 
       <button
         type="button"
